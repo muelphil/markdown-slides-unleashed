@@ -1,4 +1,5 @@
 import type { CompiledDeck } from "../compile";
+import { withoutTags } from "../expression/filters";
 import type { ComponentDefinition } from "../resources/components";
 import type { Theme } from "../resources/theme";
 import { toText } from "../types";
@@ -129,7 +130,7 @@ function slots(names: string[], isText: boolean, height = 400): string {
 
 /** Props that are text on the slide and have no value of their own. */
 function shownProps({ props, body, slots }: ComponentDefinition): string[] {
-    const text = body.replace(/="[^"]*"/g, "").replace(/<[^>]*>/g, "");
+    const text = withoutTags(body.replace(/="[^"]*"/g, ""));
     return Object.entries(props)
         .filter(
             ([name, prop]) =>

@@ -1,5 +1,5 @@
 import { attribute, attributeText, parseAttributes, take } from "../attributes";
-import { mediaAddress } from "../links";
+import { mediaAddress, withoutPart } from "../links";
 import { mediaType } from "../mediaTypes";
 import type { SlideContext } from "../types";
 import { ANNOTATION, type Vault } from "../vault";
@@ -56,8 +56,10 @@ export function renderIcon(name: string, attributes = parseAttributes("")) {
 /** Empty for what is no media, such as a note that is missing. */
 function typeOf(link: string, address: string): string {
     // The exported picture of a drawing is next to it.
-    if (DRAWING.test(link)) return mediaType(address);
-    if (!WEB.test(link)) return mediaType(link);
+    if (DRAWING.test(withoutPart(link))) return mediaType(withoutPart(address));
+    if (!WEB.test(link)) {
+        return mediaType(link) || mediaType(withoutPart(link));
+    }
     return mediaType(link.replace(/[?#].*$/, "")) || "image";
 }
 

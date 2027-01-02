@@ -77,7 +77,7 @@ export class DeckExporter {
         isShared: boolean,
     ): Promise<void> {
         if (isShared && this.prepared.has(folder)) return;
-        await Promise.all(
+        const copies = await Promise.allSettled(
             LIBRARIES.map((name) =>
                 copy(
                     path.join(this.host.pluginDirectory, name),
@@ -85,6 +85,10 @@ export class DeckExporter {
                 ),
             ),
         );
+        // Only when all have ended, so that none is in the way of a new try.
+        for (const copied of copies) {
+            if (copied.status === "rejected") throw copied.reason;
+        }
         this.prepared.add(folder);
     }
 

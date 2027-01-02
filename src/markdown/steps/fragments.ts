@@ -2,7 +2,7 @@ import { writeAnnotation } from "../annotations";
 import { parseAttributes } from "../attributes";
 import { ANNOTATION, type Vault } from "../vault";
 
-const ITEM = /^((?:[ \t]*>[ \t]?)*)(\+|\d+\))[ \t]+(.*)$/gm;
+const ITEM = /^((?:[ \t]*>)+[ \t]?|)(\+|\d+\))[ \t]+(.*)$/gm;
 const OWN = new RegExp(ANNOTATION);
 
 /** List items with `+` or `1)` appear one after the other. */

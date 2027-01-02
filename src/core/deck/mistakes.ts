@@ -4,7 +4,7 @@ import { isDict } from "../types";
 
 const COMMENT = /<!--\s*(?:end-?|\/)?([a-z][\w-]*?)(?:-?end)?(?=\s|-->)/gi;
 const MEDIA =
-    /\[\[([^\]|#{}]+\.(?:png|jpe?g|gif|webp|svg|bmp|mp4|webm|mov|mp3|wav|ogg|m4a))(?:\|[^\]]*)?\]\]/gi;
+    /\[\[([^\]|#{}]+\.(?:png|jpe?g|gif|webp|svg|bmp|mp4|webm|mov|mp3|wav|ogg|m4a))(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/gi;
 const CHART = /^(`{3,}|~{3,})[ \t]*chart[ \t]*\r?\n([\s\S]*?)^\1/gm;
 
 /** Mistakes that leave a gap on the slide, and nothing else to notice. */

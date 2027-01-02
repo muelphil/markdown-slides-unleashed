@@ -20,7 +20,7 @@ const VARIABLES = {
 const CONFIG = /^\s*---\r?\n[\s\S]*?^config: (\{.*\})$[\s\S]*?\r?\n---/m;
 
 /** What Mermaid draws well with `look: handDrawn`. It ignores that for others. */
-const DRAWN_BY_HAND = /^(?:\s|%%.*)*(?:flowchart|graph|stateDiagram)\b/;
+const DRAWN_BY_HAND = /^(?:\s|%%.*\r?\n)*(?:flowchart|graph|stateDiagram)\b/;
 
 const CONFIG_LINE = /^config: \{.*\}$/m;
 

@@ -1,7 +1,7 @@
 import { blank, codeRanges } from "../syntax/ranges";
 
 const HEADING = /^ {0,3}#{1,6}[ \t]/;
-const COMMENT = /^[ \t]*<!--.*-->[ \t]*$/;
+const COMMENT = /^[ \t]*<!--[\s\S]*-->[ \t]*$/;
 /** Lists, quotes, tables, pictures, formulas, rules and blocks of HTML. */
 const NO_TEXT =
     /^(?: {4}|\t)|^ {0,3}(?:[-+*][ \t]|\d+[.)][ \t]|[>|]|:::|\$\$|%%|\[\^|={2,}|[-*_]{3,}[ \t]*$|`{3}|~{3}|<(?!\/?(?:a|abbr|b|br|code|em|i|kbd|mark|q|s|small|span|strong|sub|sup|u)\b))|!\[/;

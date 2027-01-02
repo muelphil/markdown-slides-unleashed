@@ -4,6 +4,7 @@ describe("text of pies", () => {
     it("finds pies below front matter and comments", () => {
         expect(isPie('pie title Sites\n "A" : 1')).toBe(true);
         expect(isPie("---\nconfig: {}\n---\n%% note\npie\n")).toBe(true);
+        expect(isPie("%% a\r\n%% b %% c\r\n\r\npie")).toBe(true);
         expect(isPie("flowchart LR\n  pie --> cake")).toBe(false);
         expect(isPie("---\ntitle: pie\n---\nflowchart LR")).toBe(false);
     });

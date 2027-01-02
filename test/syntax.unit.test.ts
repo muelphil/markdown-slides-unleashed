@@ -40,7 +40,6 @@ const settings = (markdown: string, options = {}) =>
     /<!-- \.slide: (.*?) ?-->/
         .exec(render(markdown, options).replace(OWN, ""))?.[1]
         .replace('style=""', "")
-        .replace("; ", "; ")
         .trim();
 /** What is after that comment. */
 const body = (markdown: string, options = {}) =>

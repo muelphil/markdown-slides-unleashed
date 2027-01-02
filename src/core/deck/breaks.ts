@@ -1,3 +1,4 @@
+import { without } from "../expression/filters";
 import { blank, codeRanges, type Range } from "../syntax/ranges";
 import { type CommandToken, tokenize } from "../syntax/tokens";
 import { findHeadings } from "./headings";
@@ -47,7 +48,7 @@ export function isSection(source: string): boolean {
 }
 
 function hasText(source: string): boolean {
-    return source.replace(/<!--[\s\S]*?-->/g, "").trim() !== "";
+    return without(source, /<!--[\s\S]*?-->/g).trim() !== "";
 }
 
 /** Whether the first slide is only the title, before any other heading. */

@@ -9,9 +9,23 @@ export function mediaAddress(
     { host, media }: SlideContext,
 ): string {
     const path = decode(link).replace(/^file:\/\/(?=\/)/, LOCAL_FILES);
-    const address = host.findMediaFile(path) || path;
-    media.add(address);
-    return address;
+    const address = host.findMediaFile(path);
+    if (!address) {
+        // `picture.png#center` is for the CSS of a vault.
+        const file = withoutPart(path);
+        const found = file !== path && host.findMediaFile(file);
+        if (found) {
+            media.add(found);
+            return found + path.slice(file.length);
+        }
+    }
+    media.add(address || path);
+    return address || path;
+}
+
+/** Without what follows the name of a file, such as `#center`. */
+export function withoutPart(link: string): string {
+    return link.replace(/#[^#/]*$/, "");
 }
 
 function decode(link: string): string {

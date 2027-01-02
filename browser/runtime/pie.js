@@ -14,7 +14,7 @@ export const FRONT_MATTER = /^\s*---\r?\n[\s\S]*?\r?\n---/;
 /** Is this the source of a pie, below its front matter and comments? */
 export function isPie(source) {
     const body = source.replace(FRONT_MATTER, "");
-    return /^(?:\s|%%.*)*pie\b/.test(body);
+    return /^(?:\s|%%.*\r?\n)*pie\b/.test(body);
 }
 
 /** The size to draw with, and how much to enlarge the result. */

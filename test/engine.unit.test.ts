@@ -1,7 +1,7 @@
 import { parse } from "yaml";
 import { toHtml } from "../src/markdown/html";
 import type { MarkdownHost } from "../src/markdown/types";
-import { engine, slideOptions } from "./slides";
+import { engine, slideOptions, vault } from "./slides";
 
 const NOTES: Record<string, string> = {
     "Frame.md":
@@ -17,6 +17,27 @@ const plain = slideOptions({ enableDrop: false });
 const slides = (markdown: string, options = plain) =>
     engine(host).render(markdown, options);
 const first = (markdown: string) => slides(markdown)[0].text;
+
+test("a picture can have a mark for CSS after its name", () => {
+    const files = vault(
+        {},
+        { "a b.png": "Pictures/a b.png", "x#1.png": "x#1.png" },
+    );
+    const deck = (markdown: string) => {
+        const made = engine(files);
+        return { html: made.process(markdown, plain), media: [...made.media] };
+    };
+    const marked = deck("![[a b.png#center|300]]");
+    expect(marked.html).toMatch(
+        /<img src="Pictures\/a b\.png#center".*width: 300px/,
+    );
+    expect(marked.media).toEqual(["Pictures/a b.png"]);
+    expect(deck("![[x#1.png]]").html).toContain('src="x#1.png"');
+    expect(deck("![[gone.png#center]]").html).toContain(
+        'src="gone.png#center"',
+    );
+    expect(deck("![[Note#Heading]]").html).not.toContain("<img");
+});
 
 test("slides are numbered from left to right, then down", () => {
     const places = slides("a\n---\r\nb\n--\nc\r\n---\n").map(({ h, v }) => [

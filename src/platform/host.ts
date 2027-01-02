@@ -59,7 +59,7 @@ export abstract class SlidesHost implements ResourceHost {
         this.folders = assetFolders(vault, plugin, settings.assetsDirectory);
         this.lookup = new FileLookup(
             () => this.listFiles(),
-            settings.exportDirectory.replace(/^\/+|\/+$/g, ""),
+            settings.exportDirectory.split("/").filter(Boolean).join("/"),
         );
         this.decks = new DeckService(this);
     }
