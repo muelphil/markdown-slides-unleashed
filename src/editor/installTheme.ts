@@ -136,7 +136,7 @@ export class ThemeInstaller extends Modal {
         }
         this.close();
         await this.plugin.onThemesInstalled(this.root);
-        this.plugin.pictures.prepare(places.map(({ theme }) => theme.id));
+        this.plugin.pictures.prepareThemes(0);
         const names = places.map(({ theme }) => `“${theme.id}”`).join(", ");
         new Notice(
             `Installed ${names}. Use it with the command “Choose theme”.`,

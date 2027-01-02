@@ -257,7 +257,7 @@ Slides are 1600 × 900 pixels in the built-in themes and scaled to the screen, s
 1. Copy the [test deck](https://github.com/muelphil/markdown-slides-unleashed/blob/main/skills/create-theme/test-deck.md) into your vault, and set its `theme`. The [example deck](/example) contains everything a theme has to style.
 2. Look through all slides, also with other colors.
 3. Run `cli.js check` on it. It reports missing templates and unknown arguments.
-4. **Choose theme** makes a picture of each theme that has none. To share your theme, save one in its folder:
+4. A theme without a picture for **Choose theme** gets one by itself. To share your theme, save one in its folder:
 
     ```sh
     node .obsidian/plugins/slides-unleashed/cli.js pictures "Test deck.md" --theme mine --slides 1-4 --sheet Themes/mine/preview.webp

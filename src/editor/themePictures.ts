@@ -62,6 +62,7 @@ export class ThemePictures {
     private current: HiddenWindow | null = null;
     private isClosed = false;
     private timer = 0;
+    private themesTimer = 0;
     private readonly contents = new Map<string, [string, string]>();
 
     constructor(
@@ -110,19 +111,27 @@ export class ThemePictures {
         );
     }
 
-    /** Make the pictures of new themes before somebody looks for them. */
-    prepare(ids: string[]): void {
-        const { themes } = this.host().decks.compile("Sample.md", "");
-        for (const id of ids) {
-            const theme = themes.get(id);
-            if (theme && !this.ownOf(theme)) void this.get(theme, "theme");
-        }
+    /**
+     * Make the pictures of new themes before somebody looks for them. The pause
+     * starts again with each call, because a theme arrives file by file.
+     */
+    prepareThemes(pause = PAUSE): void {
+        window.clearTimeout(this.themesTimer);
+        this.themesTimer = window.setTimeout(() => {
+            if (this.isClosed) return;
+            const { themes } = this.host().decks.compile("Sample.md", "");
+            for (const name of themes.names()) {
+                const theme = themes.get(name);
+                if (theme && !this.ownOf(theme)) this.workOn(theme, "theme");
+            }
+        }, pause);
     }
 
     /** The plugin is turned off. */
     close(): void {
         this.isClosed = true;
         window.clearTimeout(this.timer);
+        window.clearTimeout(this.themesTimer);
         this.current?.close();
     }
 

@@ -1,6 +1,7 @@
 import {
     type Menu,
     Notice,
+    normalizePath,
     Plugin,
     type TAbstractFile,
     TFile,
@@ -91,6 +92,9 @@ export class SlidesPlugin extends Plugin {
         if (this.settings.autoStart) await this.server.start();
         // Obsidian has opened the pane again, without its slides.
         if (this.preview?.isEmpty) await this.showPreview();
+        // Themes can arrive while Obsidian is closed. Who has turned the server
+        // off gets their pictures later.
+        if (this.server.running) this.pictures.prepareThemes();
     }
 
     private watchFiles(): void {
@@ -98,14 +102,26 @@ export class SlidesPlugin extends Plugin {
         const changed = () => this.host.changed();
         changed();
         this.registerEvent(vault.on("modify", (file) => this.onModify(file)));
-        this.registerEvent(vault.on("create", changed));
+        this.registerEvent(
+            vault.on("create", ({ path }) => {
+                changed();
+                this.onNewFile(path);
+            }),
+        );
         this.registerEvent(vault.on("delete", changed));
         this.registerEvent(
             vault.on("rename", (file, oldPath) => {
                 changed();
                 this.host.moveData(oldPath, file.path);
+                this.onNewFile(file.path);
             }),
         );
+    }
+
+    /** Themes are also copied, cloned or synchronized into their folder. */
+    private onNewFile(path: string): void {
+        const themes = normalizePath(this.settings.themesDirectory);
+        if (path.startsWith(`${themes}/`)) this.pictures.prepareThemes();
     }
 
     private onModify({ path }: TAbstractFile): void {
@@ -331,6 +347,8 @@ export class SlidesPlugin extends Plugin {
 
     async update(settings: Settings): Promise<void> {
         const before = String(this.address);
+        const hasNewThemes =
+            settings.themesDirectory !== this.settings.themesDirectory;
         this.settings = settings;
         this.applyEditorColors(settings.editorColors);
         await this.saveData(settings);
@@ -346,6 +364,7 @@ export class SlidesPlugin extends Plugin {
             }
         }
         this.preview?.reload();
+        if (hasNewThemes) this.pictures.prepareThemes();
     }
 
     private createHost(): ObsidianHost {
