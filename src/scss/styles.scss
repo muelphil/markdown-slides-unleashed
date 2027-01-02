@@ -1,0 +1,202 @@
+@use "editor";
+
+$pane: '.workspace-leaf-content[data-type="slides-unleashed-preview"]';
+
+// The pane, and a code block with a slide in a note.
+.slides-unleashed-preview {
+    overflow: hidden;
+
+    &.view-content {
+        padding: 0;
+    }
+
+    &:not(.view-content) {
+        aspect-ratio: 16 / 9;
+    }
+
+    > iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+}
+
+// Obsidian hides the header of a pane in a sidebar. Ours has buttons.
+.workspace-split:is(.mod-left-split, .mod-right-split) #{$pane} {
+    .view-header {
+        display: flex;
+    }
+
+    :is(.view-header-nav-buttons, .view-header-title-container) {
+        display: none;
+    }
+
+    .view-content {
+        position: relative;
+        // The line below the header counts, too.
+        height: calc(100% - var(--header-height) - 1px);
+    }
+}
+
+.slides-unleashed-hidden-file-input {
+    display: none;
+}
+
+#{$pane} .view-actions .clickable-icon.is-active {
+    color: var(--interactive-accent);
+}
+
+.slides-unleashed-phone {
+    text-align: center;
+
+    .slides-unleashed-phone-code svg {
+        width: min(100%, 320px);
+        height: auto;
+        border-radius: var(--radius-m);
+    }
+}
+
+// Templates and components with a picture of each, while typing.
+.suggestion-container.slides-unleashed-gallery {
+    width: min(640px, 90vw);
+    max-width: none;
+
+    .suggestion {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        align-items: start;
+        gap: var(--size-2-2);
+        max-height: min(430px, 60vh);
+    }
+
+    .suggestion-item {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        height: 100%;
+        padding: var(--size-2-3);
+    }
+
+    .suggestion-note {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+}
+
+.se-suggestion-group {
+    grid-column: 1 / -1;
+    padding: var(--size-4-2) var(--size-2-3) 0;
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+    font-weight: var(--font-semibold);
+}
+
+.se-suggestion-picture {
+    aspect-ratio: 16 / 9;
+    margin-bottom: var(--size-2-2);
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    background: var(--background-modifier-border);
+
+    img {
+        display: block;
+        width: 100%;
+    }
+}
+
+.slides-unleashed-install {
+    input {
+        width: 100%;
+    }
+
+    [role="status"] {
+        color: var(--text-error);
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+// Only the themes scroll, so that the title and the colors stay in view.
+.slides-unleashed-themes {
+    width: min(1100px, 92vw);
+    overflow: hidden;
+
+    .modal-content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+}
+
+.slides-unleashed-theme-colors {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 0 var(--size-4-8);
+    margin-bottom: var(--size-4-2);
+
+    // Obsidian draws a line above settings in a window. Its rule is stronger
+    // than one with fewer classes.
+    .setting-item.setting-item.setting-item.setting-item {
+        align-items: center;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .slides-unleashed-theme-reset.setting-item.setting-item.setting-item {
+        margin-left: auto;
+    }
+}
+
+.slides-unleashed-theme-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--size-4-4);
+    // Space for the frame of the chosen theme
+    padding: var(--size-2-2);
+    overflow-y: auto;
+}
+
+.slides-unleashed-theme-list .slides-unleashed-theme {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    height: auto;
+    padding: var(--size-4-2);
+    white-space: normal;
+    text-align: left;
+
+    img,
+    .slides-unleashed-theme-swatch {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin-bottom: var(--size-4-2);
+        border-radius: var(--radius-s);
+    }
+
+    .slides-unleashed-theme-swatch {
+        display: flex;
+        overflow: hidden;
+        background: var(--background-modifier-border);
+
+        div {
+            flex: 1;
+        }
+    }
+
+    span {
+        color: var(--text-muted);
+        font-size: var(--font-ui-smaller);
+    }
+
+    &[aria-pressed="true"] {
+        box-shadow: 0 0 0 2px var(--interactive-accent);
+    }
+}

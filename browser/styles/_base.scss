@@ -1,0 +1,39 @@
+/* What reveal.js and the libraries need on our slides. */
+
+/* reveal.js makes code as high as its box. Padding must not come on top. */
+.reveal pre code {
+    box-sizing: border-box;
+}
+
+/* Each printed page has its own copy. This one would cover all of them. */
+.print-pdf .reveal-viewport:has(.pdf-page) {
+    background-image: none;
+}
+
+/* Blurring the slide behind a picture or the help makes it slow. */
+.reveal > .overlay {
+    backdrop-filter: none;
+}
+
+.mermaid {
+    width: 100%;
+    height: auto;
+}
+
+/* KaTeX places numbers of equations on top of what is there. */
+.reveal .katex-display {
+    $numbered: "> .katex > .katex-html:has(> .tag)";
+
+    &:not(.leqno) #{$numbered} {
+        padding-right: 2em;
+    }
+
+    &.leqno #{$numbered} {
+        padding-left: 2em;
+
+        > .tag {
+            right: auto !important;
+            left: 0 !important;
+        }
+    }
+}

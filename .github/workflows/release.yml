@@ -1,0 +1,47 @@
+# Drafts a release when a version tag such as 0.9.0 is pushed. See CONTRIBUTING.md.
+name: Release
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag is the version in manifest.json
+        run: test "$(jq -r .version manifest.json)" = "$GITHUB_REF_NAME"
+
+      - uses: ./.github/actions/setup
+      - run: pnpm test --ci
+
+      # The plugin carries these files itself
+      - name: Pack the command line
+        working-directory: build
+        run: zip -qr ../slides-unleashed-cli.zip . -x main.js styles.css manifest.json README.md
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            build/main.js
+            build/styles.css
+            slides-unleashed-cli.zip
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md" \
+            build/main.js build/styles.css manifest.json slides-unleashed-cli.zip

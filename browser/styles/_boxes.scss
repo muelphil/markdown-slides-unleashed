@@ -1,0 +1,47 @@
+/* Classes for text and boxes that notes use by their name. */
+
+$sides: (left: flex-start, center: center, right: flex-end);
+
+@each $side, $place in $sides {
+    .align-#{$side} {
+        display: flex;
+        align-items: $place;
+
+        p {
+            text-align: $side;
+        }
+    }
+
+    :is(h1, h2, h3, h4, h5, h6, p).align-#{$side} {
+        align-self: $place;
+        text-align: $side;
+    }
+}
+
+/* `align="stretch"`: children share the space, and pictures fill theirs. */
+.stretch-column > * {
+    flex: 1;
+    width: 100%;
+    // Any height, so that `flex` can make more of it.
+    height: 1%;
+}
+
+.stretch-row > * {
+    flex: 1;
+    width: 1%;
+    height: 100%;
+}
+
+:is(.stretch-column, .stretch-row) > * > {
+    p > :is(img, video, iframe) {
+        width: 100%;
+        max-width: 100% !important;
+        height: 100%;
+        max-height: 100% !important;
+        object-fit: cover;
+    }
+}
+
+.flex-even > * {
+    flex: 1;
+}

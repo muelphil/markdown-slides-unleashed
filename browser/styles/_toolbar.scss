@@ -1,0 +1,83 @@
+/* Buttons in a corner. An icon appears when the mouse moves, and opens nearby. */
+.se-toolbar {
+    position: absolute;
+    z-index: 60;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid rgb(0 0 0 / 0.08);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.16);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+
+    &[data-place^="top"] {
+        top: 12px;
+    }
+
+    &[data-place^="bottom"] {
+        // Obsidian's status bar can cover the end of the preview.
+        bottom: calc(12px + var(--se-covered, 0px));
+    }
+
+    &[data-place$="left"] {
+        left: 12px;
+    }
+
+    &[data-place$="right"] {
+        right: 12px;
+    }
+
+    &.is-visible {
+        opacity: 0.45;
+        pointer-events: auto;
+    }
+
+    &.is-open {
+        opacity: 1;
+    }
+
+    &.is-open .se-toolbar-more,
+    &:not(.is-open) button:not(.se-toolbar-more) {
+        display: none;
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: 7px;
+        background: none;
+        color: #3c4043;
+        cursor: pointer;
+
+        &:hover {
+            background: #eceef0;
+        }
+
+        &[aria-pressed="true"] {
+            background: #dfe8fd;
+            color: #1a56db;
+        }
+    }
+
+    svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+/* Above the arrows of reveal.js. */
+.reveal:has(> .controls[style*="block"]) > .se-toolbar[data-place="bottomright"] {
+    bottom: calc(110px + var(--se-covered, 0px));
+}

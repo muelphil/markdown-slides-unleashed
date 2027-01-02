@@ -1,0 +1,329 @@
+/* Built-in components. Themes can override all of this. */
+
+// Themes set variables, and Reveal would leave the page white.
+.reveal-viewport {
+    background-color: var(--r-background-color, #fff);
+    color: var(--r-main-color, #000);
+}
+
+.reveal .slides section[data-se-index] {
+    font-size: var(--se-font-size);
+}
+
+// The title of a slide that scrolls. Themes place titles themselves.
+.se-sticky {
+    position: sticky !important;
+    z-index: 1;
+}
+
+.se-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    // Its theme may set a background, which is meant for the slide.
+    background: none !important;
+    pointer-events: none;
+
+    a,
+    button {
+        pointer-events: auto;
+    }
+}
+
+.reveal.overview .se-overlay {
+    display: none;
+}
+
+.reveal .se-columns,
+.reveal .se-quadrants {
+    display: grid;
+    width: 100%;
+    min-height: 0;
+}
+
+// Pictures and charts get smaller on a full slide. Text cannot, and would run
+// into what follows.
+.reveal .se-columns:not(:has(img, video, iframe, canvas, .mermaid)) {
+    flex-shrink: 0;
+}
+
+.reveal .se-quadrants {
+    grid-template: 1fr 1fr / 1fr 1fr;
+}
+
+.reveal .se-slot {
+    min-width: 0;
+
+    > :first-child {
+        margin-top: 0;
+    }
+}
+
+// A chart leaves room for a title, unless it sets a `height`.
+.reveal canvas[data-chart] {
+    max-height: calc(var(--slide-height, 700px) * 0.62);
+}
+
+// reveal.js resets these.
+.reveal :is(em, i:not([class])) {
+    font-style: italic;
+}
+
+.reveal sup {
+    vertical-align: super;
+}
+
+.reveal sub {
+    vertical-align: sub;
+}
+
+.reveal .se-toc {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    @for $level from 3 through 6 {
+        .se-toc-#{$level} {
+            margin-left: #{($level - 2) * 1.5}em;
+            font-size: 0.85em;
+        }
+    }
+}
+
+.reveal .se-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    min-height: 0;
+
+    // A style after the figure can say which part of its image stays.
+    > p,
+    img {
+        object-position: inherit;
+    }
+
+    figcaption p {
+        margin: 0.3em 0 0;
+        font-size: 0.7em;
+    }
+}
+
+// Space below would move a grid that is placed from the bottom.
+.reveal .slides .block[data-se-grid] {
+    margin: 0;
+}
+
+// Headings and bold text have colors of their own in most themes. A color
+// that is set on a component or slot applies to them as well.
+.reveal
+    :is(.se-slot, .se-columns, .se-quadrants, .se-figure, .se-toc, .block, [data-se-grid]):is(
+        [style^="color:"],
+        [style*=" color:"],
+        [style*=";color:"]
+    )
+    :is(h1, h2, h3, h4, h5, h6, strong, b, a, li) {
+    color: inherit;
+}
+
+.reveal .se-continued-number {
+    font-weight: normal;
+    opacity: 0.6;
+}
+
+.reveal .se-cite {
+    font-size: 0.85em;
+    opacity: 0.8;
+
+    sup {
+        display: inline-block; // not underlined
+        margin-left: 0.1em;
+    }
+}
+
+/* Footnotes at the end of a template, or at the bottom of a slide. */
+.reveal .se-footer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+/* Text of a title slide, in the style that the theme has for subtitles. */
+.reveal .se-subtitle > p {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+
+    + p {
+        margin-top: 0.5em;
+    }
+
+    // Accents are for the background of other slides.
+    :is(a, strong, em) {
+        color: inherit;
+    }
+}
+
+.reveal .se-footnotes {
+    flex: none;
+    margin-top: auto;
+    padding-top: 0.4em;
+    font-size: 0.6em;
+    text-align: left;
+
+    &::before {
+        content: "";
+        display: block;
+        width: 20%;
+        margin-bottom: 0.4em;
+        border-top: 1px solid currentColor;
+        opacity: 0.4;
+    }
+}
+
+.reveal .se-footnote p,
+.reveal .se-reference p {
+    margin: 0 0 0.2em;
+    text-align: left;
+}
+
+/* Instead of a list or a part that has nothing in it yet. */
+.reveal .se-empty {
+    font-style: italic;
+    opacity: 0.5;
+}
+
+.reveal .se-references {
+    column-gap: 2em;
+    font-size: 0.6em;
+    text-align: left;
+}
+
+.reveal .se-reference {
+    break-inside: avoid;
+
+    p {
+        margin-bottom: 0.6em;
+    }
+}
+
+.reveal .se-reference-number {
+    display: inline-block;
+    min-width: 1.4em;
+    font-weight: bold;
+}
+
+.reveal .se-reference-slides {
+    font-size: 0.85em;
+    opacity: 0.6;
+}
+
+.reveal .se-cite-missing {
+    color: #c00;
+    text-decoration: underline wavy;
+}
+
+/* Nodes can be light on a dark slide. */
+.reveal .se-pele .pele-nodes text:not([fill]) {
+    fill: var(--pele-node-text, var(--pele-fg));
+}
+
+.reveal .se-pele {
+    // Behind labels, so that lines do not cross them.
+    --pele-bg: var(--r-background-color, transparent);
+    --pele-fg: var(--r-main-color, currentColor);
+    --pele-line: var(--r-main-color, currentColor);
+    --pele-font: var(--r-main-font);
+
+    // Its other colors are for white slides.
+    $colors: (muted: 70%, border: 50%, surface: 6%, surface-alt: 12%);
+    @each $name, $amount in $colors {
+        --pele-#{$name}: color-mix(in srgb, var(--pele-fg) #{$amount}, var(--pele-bg));
+    }
+
+    svg {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+.se-problems {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 200;
+    max-width: 90vw;
+    max-height: 50vh;
+    overflow: auto;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #2b2b2b;
+    color: #fff;
+    font: 12px/1.5 system-ui, sans-serif;
+    text-align: left;
+
+    summary {
+        cursor: pointer;
+    }
+
+    button {
+        display: block;
+        padding: 3px 0;
+        border: 0;
+        background: none;
+        color: #ffd479;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .se-problem-error {
+        color: #ff9a8f;
+    }
+}
+
+/* Browsers draw the edges of text differently at exactly 1, which would be a
+   small jump at the end. */
+@property --se-line {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0.999;
+}
+
+/* Steps through lines of code. In a presentation, the first copy shows them all
+   (runtime/code.js). Elsewhere, such as in a PDF, the last copy covers others. */
+.reveal .code-wrapper {
+    position: relative;
+
+    > .hljs.has-highlights.fragment {
+        transition: none;
+    }
+
+    &:not(.se-in-place) > code:has(~ code.fragment.visible) {
+        visibility: hidden;
+    }
+
+    &.se-in-place {
+        > code.fragment {
+            visibility: hidden;
+            opacity: 0;
+        }
+
+        /* An animated opacity gives each line a layer of its own, where its
+           text is drawn a bit differently. This number does not. */
+        tr {
+            opacity: var(--se-line);
+            transition: --se-line 0.2s;
+
+            &:not(.highlight-line) {
+                --se-line: 0.4;
+            }
+        }
+    }
+}

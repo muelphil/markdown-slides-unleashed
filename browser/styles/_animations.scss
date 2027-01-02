@@ -1,0 +1,132 @@
+/* `animate="fadeIn slower"` */
+
+@use "sass:list";
+
+:root {
+    --animation-duration: 0.7s;
+}
+
+.slower {
+    --animation-duration: 1.3s;
+}
+
+.faster {
+    --animation-duration: 0.35s;
+}
+
+$quick-start: cubic-bezier(0.1, 0.9, 0.2, 1);
+$rest: none;
+
+/* Where things come from. They leave to the other side. */
+$moves: (
+    slideRight: (translateX(-200px), translateX(200px), $quick-start),
+    slideLeft: (translateX(200px), translateX(-200px), $quick-start),
+    slideUp: (translateY(150px), translateY(-150px), ease),
+    slideDown: (translateY(-150px), translateY(150px), ease),
+);
+
+@mixin animation($name, $keyframes, $timing) {
+    .#{$name} {
+        animation: $timing both var(--animation-duration);
+        animation-name: $keyframes;
+    }
+}
+
+@mixin move($name, $fade, $from, $to, $timing) {
+    @keyframes #{$name} {
+        from {
+            transform: $from;
+        }
+
+        to {
+            transform: $to;
+        }
+    }
+
+    @include animation($name, ($fade, $name), $timing);
+}
+
+@each $name, $from, $to in (fadeIn, 0, 1), (fadeOut, 1, 0) {
+    @keyframes #{$name} {
+        from {
+            opacity: $from;
+        }
+
+        to {
+            opacity: $to;
+        }
+    }
+
+    @include animation($name, $name, $quick-start);
+}
+
+$entrances: (".fadeIn", ".scaleUp", ".scaleDown");
+$exits: (".fadeOut", ".scaleUpOut", ".scaleDownOut");
+
+@each $name, $move in $moves {
+    $start: list.nth($move, 1);
+    $end: list.nth($move, 2);
+    $timing: list.nth($move, 3);
+    $entrances: list.append($entrances, ".#{$name}In", comma) !global;
+    $exits: list.append($exits, ".#{$name}Out", comma) !global;
+
+    @include move(#{$name}In, fadeIn, $start, $rest, $timing);
+    @include move(#{$name}Out, fadeOut, $rest, $end, $timing);
+}
+
+@include move(scaleUp, fadeIn, scale(0.78), $rest, $quick-start);
+@include move(scaleUpOut, fadeOut, $rest, scale(1.23), ease);
+@include move(scaleDown, fadeIn, scale(1.23), $rest, $quick-start);
+@include move(scaleDownOut, fadeOut, $rest, scale(0.78), ease);
+
+.reveal {
+    // Reveal prepares slides ahead. An animation waits until its slide is there.
+    section:not(.present) :is(#{$entrances}, #{$exits}) {
+        animation-name: none;
+    }
+
+    section:not(.present) :is(#{$exits}):not(.fragment) {
+        opacity: 0;
+    }
+
+    // With a step, it waits for the click, and what leaves is there before.
+    .fragment:not(.visible):is(#{$entrances}, #{$exits}),
+    .fragment:not(.visible) :is(#{$entrances}, #{$exits}) {
+        animation-name: none;
+    }
+
+    .fragment:not(.visible):is(#{$exits}) {
+        opacity: 1;
+        visibility: inherit;
+    }
+
+    .fragment.visible:is(#{$exits}) {
+        opacity: 0;
+    }
+}
+
+/* Reveal shows both slides on top of each other for half a second, and what is
+   the same on both gets darker in between. Added up, it stays as it is. */
+.reveal {
+    --se-fade: 0.25s;
+}
+
+.reveal[data-transition-speed="fast"],
+.reveal section[data-transition-speed="fast"] {
+    --se-fade: 0.15s;
+}
+
+.reveal[data-transition-speed="slow"],
+.reveal section[data-transition-speed="slow"] {
+    --se-fade: 0.8s;
+}
+
+.reveal .slides section[data-transition="fade"],
+.reveal.fade .slides section:not([data-transition], .stack) {
+    transition-duration: var(--se-fade);
+    mix-blend-mode: plus-lighter;
+}
+
+.reveal.fade > .backgrounds .slide-background {
+    transition-duration: var(--se-fade);
+}

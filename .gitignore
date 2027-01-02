@@ -1,0 +1,14 @@
+node_modules
+build
+dist
+coverage
+
+# Settings of editors and systems
+.DS_Store
+.idea
+.vscode
+.env
+settings.local.json
+
+# Vaults for trying things out
+.obsidian

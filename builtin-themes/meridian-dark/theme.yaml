@@ -1,0 +1,16 @@
+name: meridian-dark
+extends: meridian
+description: Dark variant of Meridian
+vars:
+  primary: "#79cfd0"
+  secondary: "#f0b264"
+  colors:
+    background: "{{ vars.primary | mix('#000e15', 87) }}"
+    text: "{{ vars.primary | lighten(85) }}"
+    heading: "#ffffff"
+    quiet: "{{ vars.primary | mix('#c4cacc', 65) }}"
+    line: "{{ vars.primary | mix(vars.colors.background, 72) }}"
+    tint: "{{ vars.primary | mix(vars.colors.background, 86) }}"
+    highlight: "{{ vars.secondary | mix(vars.colors.background, 60) }}"
+    cover: "{{ vars.colors.background }}"
+    coverGlow: "{{ vars.primary | mix(vars.colors.cover, 62) }}"

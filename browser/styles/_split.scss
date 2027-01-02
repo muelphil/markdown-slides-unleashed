@@ -1,0 +1,58 @@
+/* `<split>`: children side by side, or in a grid with `wrap`. */
+
+$most: 10;
+
+.reveal split {
+    --split-gap-size: 1em;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: var(--split-gap-size);
+    max-width: 100%;
+    max-height: 100%;
+
+    @for $size from 0 through 5 {
+        &[gap="#{$size}"] {
+            --split-gap-size: #{$size}em;
+        }
+    }
+
+    &[no-margin] {
+        --split-gap-size: 0;
+
+        > * {
+            --r-block-margin: 0;
+        }
+    }
+
+    &[wrap] {
+        display: grid;
+
+        > * {
+            margin: auto;
+        }
+    }
+
+    &:not([wrap]) > * {
+        // Large pictures get smaller, and do not go to the next line.
+        min-width: 0;
+    }
+
+    &[even]:not([wrap]) > * {
+        flex: 1;
+    }
+
+    @for $share from 1 through $most {
+        &[wrap="#{$share}"] {
+            grid-template-columns: repeat($share, 1fr);
+        }
+
+        &[left="#{$share}"]:not([wrap]) > :first-child,
+        &[middle="#{$share}"]:not([wrap]) > :nth-child(2),
+        &[right="#{$share}"]:not([middle], [wrap]) > :nth-child(2),
+        &[right="#{$share}"]:not([wrap]) > :nth-child(3) {
+            flex: $share;
+        }
+    }
+}

@@ -1,0 +1,709 @@
+import type { Filters } from "../expression/evaluate";
+import type { Print } from "../expression/print";
+import type { ReferenceIndex } from "../references";
+import { SlideReferences } from "../references";
+import type { CitationIndex } from "../references/citations";
+import type { Footnotes } from "../references/footnotes";
+import {
+    attributeText,
+    classifySlideArgs,
+    mergeAttributes,
+    type SlideSettings,
+} from "../render/attributes";
+import {
+    CssString,
+    cssProperties,
+    cssRule,
+    rebaseUrls,
+    scopeStylesheet,
+} from "../render/css";
+import { type DeriveOptions, deriveVars, fillIn } from "../render/derive";
+import { limitStylesheet } from "../render/limitCss";
+import { configureDiagrams, mermaidArgs } from "../render/mermaid";
+import { MarkdownRenderer } from "../render/renderer";
+import { LayeredScope } from "../render/scope";
+import { type ComponentLibrary, slotNames } from "../resources/components";
+import type { Origin } from "../resources/includes";
+import {
+    folderOf,
+    type Library,
+    type Note,
+    stripBrackets,
+} from "../resources/library";
+import type { Theme, ThemeFolder, ThemeLibrary } from "../resources/theme";
+import { parseArgs } from "../syntax/args";
+import { DEFAULT_SLOT, KEYWORDS, type Node } from "../syntax/parser";
+import { blank, fenceRanges } from "../syntax/ranges";
+import { replaceMasked } from "../syntax/replace";
+import {
+    type Dict,
+    isDict,
+    mergeLayers,
+    type Report,
+    type ResourceHost,
+    toText,
+} from "../types";
+import { isSection } from "./breaks";
+import {
+    findHeadings,
+    HeadingIndex,
+    LEVELS,
+    type SourceHeading,
+} from "./headings";
+import { findMistakes } from "./mistakes";
+import type { RawSlide } from "./split";
+import { takeSubtitle } from "./subtitle";
+
+/** A slide before it is rendered. */
+export interface Draft {
+    raw: RawSlide;
+    body: string;
+    /** The notes separator as written, and the speaker notes after it. */
+    marker: string;
+    notes: string;
+    /** Footnotes that are written on this slide. */
+    footnotes: Footnotes;
+    settings: SlideSettings;
+    theme: Theme | null;
+    /** Line of the deck where the slide starts. */
+    line: number;
+    /** Where its parts from other notes start. */
+    origins: Origin[];
+}
+
+export interface SlideInfo {
+    index: number;
+    h: number;
+    v: number;
+    line: number;
+    /** Where its parts from other notes start. */
+    origins: Origin[];
+    title: string;
+    /** Headings that apply to the slide, the highest level first. */
+    headings: SourceHeading[];
+    theme: string | null;
+    /** Drawn above the slide. Equal text stays mounted between slides. */
+    overlay: string;
+    vars: Dict;
+    /** Names available to `{{ }}` on this slide, for editor previews. */
+    scope: LayeredScope;
+    references: SlideReferences;
+}
+
+export interface DeckContext {
+    drafts: Draft[];
+    properties: Dict;
+    theme: Theme | null;
+    /** Values from the defaults file and the deck, around the theme's own. */
+    defaults: { vars: Dict; mermaid: Dict };
+    deck: { vars: Dict; mermaid: Dict };
+    path: string;
+    /** Prefix of links to vault files. */
+    base: string;
+    host: ResourceHost;
+    library: Library;
+    themes: ThemeLibrary;
+    components: ComponentLibrary;
+    filters: Filters;
+    print: Print;
+    /** Read `{% name %}` as well as `<!--name-->`. */
+    tags: boolean;
+    citations: CitationIndex;
+    references: ReferenceIndex;
+    /** Footnotes of all slides, also of those that are left out. */
+    definitions: Footnotes;
+    report: Report;
+    /** Called with the 1-based number of the slide that is rendered next. */
+    enter: (slide: number) => void;
+}
+
+interface SlideContent {
+    draft: Draft;
+    index: number;
+    state: SlideState;
+    slots: Record<string, string>;
+    slotAttributes: Record<string, string>;
+    scope: LayeredScope;
+    references: SlideReferences;
+    renderer: MarkdownRenderer;
+}
+
+/** Lines at every 10%, in the box that grids on the slide are placed in. */
+const GRID_LINES = '\n\n<div class="slides-unleashed-gridlines"></div>\n';
+
+/** Template that all themes have for the start of a section. */
+const SECTION = "section";
+
+/** Templates that are notes of the vault, with `<% content %>`. */
+const NOTE_TEMPLATE = /<%\??[^%]*%>/;
+
+export class DeckRenderer {
+    private headings: HeadingIndex;
+    private slideList: Dict[] = [];
+    /** From `<!--set-->`: applies from its slide onwards. */
+    private sticky: Dict = {};
+    private readonly now = new Date();
+    private readonly derive: DeriveOptions;
+
+    constructor(private readonly context: DeckContext) {
+        const { filters, print, report } = context;
+        this.derive = { filters, print, report };
+        this.headings = this.indexHeadings(context.drafts.map((d) => d.body));
+    }
+
+    /**
+     * Headings depend on content and content on headings. The first pass finds
+     * the headings that are really shown, the second one uses them.
+     */
+    render(): { text: string; info: SlideInfo }[] {
+        const { drafts, enter } = this.context;
+        const first = drafts.map((draft, index) => {
+            enter(index + 1);
+            return this.renderContent(draft, index, () => {});
+        });
+        this.headings = this.indexHeadings(
+            first.map(({ slots }) => Object.values(slots).join("\n\n")),
+        );
+        this.sticky = {};
+        const slides = drafts.map((draft, index) => {
+            enter(index + 1);
+            this.checkMistakes(draft);
+            return this.finish(
+                this.renderContent(draft, index, this.context.report),
+            );
+        });
+        this.checkReferences();
+        return slides;
+    }
+
+    private checkMistakes({ body, theme }: Draft): void {
+        const { components, library, path, report } = this.context;
+        const commands = [
+            ...KEYWORDS,
+            ...components.all(theme).map(({ name }) => name),
+        ];
+        for (const message of findMistakes(body, commands, library, path)) {
+            report(message);
+        }
+    }
+
+    /** Notes that nobody can read are most likely a mistake. */
+    private checkReferences(): void {
+        const { references, report, enter } = this.context;
+        const slide = references.hiddenFootnote();
+        if (slide === null) return;
+        enter(slide);
+        report(
+            "Footnotes are not shown. Add <!--footnotes all=true--> to a slide, or set “footer: true” below “footnotes”",
+        );
+    }
+
+    private indexHeadings(bodies: string[]): HeadingIndex {
+        const { drafts } = this.context;
+        const index = new HeadingIndex(
+            drafts.map(({ raw, settings, theme }, n) => ({
+                href: raw.href,
+                headings: findHeadings(bodies[n]),
+                clear: clearLevel(settings.clear),
+                isListed: this.isListed(settings, theme),
+            })),
+        );
+        this.slideList = drafts.map(({ raw, theme }, n) => ({
+            number: n + 1,
+            href: raw.href,
+            theme: theme?.id ?? null,
+            title:
+                LEVELS.map((level) => index.at(n, level)).findLast(
+                    (heading) => heading !== null,
+                )?.title ?? "",
+        }));
+        return index;
+    }
+
+    /** A template can keep its slides out of tables of contents, too. */
+    private isListed(
+        { toc, template }: SlideSettings,
+        theme: Theme | null,
+    ): boolean {
+        if (toc !== undefined) return toText(toc) !== "false";
+        const { library, themes } = this.context;
+        const path = themes.find(
+            theme,
+            "templates",
+            stripBrackets(toText(template)),
+        );
+        return !path || library.read(path)?.properties.toc !== false;
+    }
+
+    /** Everything the author wrote on the slide, before its template. */
+    private renderContent(
+        draft: Draft,
+        index: number,
+        report: Report,
+    ): SlideContent {
+        const { context } = this;
+        const state = new SlideState(
+            this.baseVars(draft.theme),
+            this.baseMermaid(draft.theme),
+        );
+        const references: SlideReferences = new SlideReferences({
+            index: context.references,
+            citations: context.citations,
+            slide: { number: index + 1, href: draft.raw.href },
+            definitions: [draft.footnotes, context.definitions],
+            renderText: (note) =>
+                renderer.render(renderer.parse(note).nodes, scope).trim(),
+            parseArgs,
+        });
+        const scope = this.createScope(draft.theme, index, state.vars).with(
+            references.values,
+        );
+        const renderer = new MarkdownRenderer({
+            components: context.components,
+            filters: context.filters,
+            print: context.print,
+            tags: context.tags,
+            theme: draft.theme,
+            base: context.base,
+            report,
+            supply: (name, props) => references.supply(name, props),
+            onDirective: (name, args) => {
+                state.apply(name, args);
+                if (name === "set") {
+                    const { vars } = classifySlideArgs(args);
+                    this.sticky = { ...this.sticky, ...vars };
+                }
+            },
+        });
+        const { nodes, slots } = renderer.parse(draft.body);
+        // Directives apply to the whole slide, wherever they are written.
+        renderer.render(nodes.filter(isSetup), scope);
+        state.lock();
+        const content = renderer
+            .render(
+                nodes.filter((node) => !isSetup(node)),
+                scope,
+            )
+            .trim();
+        const named = renderer.renderSlots(slots, scope);
+        return {
+            draft,
+            index,
+            state,
+            scope,
+            renderer,
+            references,
+            slots: {
+                ...named.slots,
+                [DEFAULT_SLOT]: context.properties.showGrid
+                    ? content + GRID_LINES
+                    : content,
+            },
+            slotAttributes: named.slotAttributes,
+        };
+    }
+
+    private createScope(
+        theme: Theme | null,
+        index: number,
+        vars: Dict,
+    ): LayeredScope {
+        const { drafts, properties } = this.context;
+        const total = drafts.length;
+        return new LayeredScope([
+            {
+                deck: properties,
+                vars,
+                slide: {
+                    ...this.slideList[index],
+                    total,
+                    first: index === 0,
+                    last: index === total - 1,
+                    progress: (index + 1) / total,
+                },
+                headings: this.headings.view(index),
+                outline: this.headings.outline,
+                tree: this.headings.tree,
+                slides: this.slideList,
+                theme: {
+                    id: theme?.id ?? null,
+                    name: theme?.name ?? null,
+                    path: theme ? this.context.base + theme.folders[0] : "",
+                },
+                calendar: { date: this.now, year: this.now.getFullYear() },
+            },
+            vars,
+            properties,
+        ]);
+    }
+
+    /** Lowest first: defaults, theme, deck, `set` directives. */
+    private baseVars(theme: Theme | null): Dict {
+        const { defaults, deck } = this.context;
+        const values = mergeLayers(
+            defaults.vars,
+            theme?.manifest.vars,
+            deck.vars,
+            this.sticky,
+        );
+        return deriveVars(values, this.derive);
+    }
+
+    private baseMermaid(theme: Theme | null): Dict {
+        const { defaults, deck } = this.context;
+        return mergeLayers(
+            defaults.mermaid,
+            theme?.manifest.mermaid,
+            deck.mermaid,
+        );
+    }
+
+    /** Add the template, notes, annotations and overlay. */
+    private finish(content: SlideContent): { text: string; info: SlideInfo } {
+        const { draft, index, state, scope, renderer } = content;
+        const { theme, raw } = draft;
+        const template = this.applyTemplate(content);
+        const overlay = this.renderOverlay(content);
+        const footer = this.renderFooter(content, template.footnotes);
+        const annotation = attributeText({
+            ...state.attributes(),
+            ...template.attributes,
+            "data-se-index": index + 1,
+            ...(theme ? { "data-se-theme": theme.id } : {}),
+        });
+        const body = configureDiagrams(
+            showCode(template.text) + footer,
+            fillIn(state.mermaid, { vars: state.vars }, this.derive),
+            this.context.host,
+        );
+        const notes = draft.marker
+            ? `\n\n${draft.marker}${renderer.renderFile(draft.notes, scope, null)}`
+            : "";
+        return {
+            text: `<!-- .slide: ${annotation} -->\n${body}${notes}`,
+            info: {
+                index: index + 1,
+                h: raw.h,
+                v: raw.v,
+                line: draft.line,
+                origins: draft.origins,
+                title: toText(this.slideList[index].title),
+                headings: this.headings.path(index),
+                theme: theme?.id ?? null,
+                overlay,
+                vars: { ...state.vars },
+                scope,
+                references: content.references,
+            },
+        };
+    }
+
+    /** Footnotes go below the slide, unless its template shows them. */
+    private renderFooter(
+        { references, renderer, scope }: SlideContent,
+        placeholder = false,
+    ): string {
+        if (references.placed) return "";
+        const list = renderer
+            .renderFile("<!--footnotes-->", scope, null)
+            .trim();
+        if (!list) return "";
+        return placeholder
+            ? `\n\n::: footnotes\n\n${list}\n\n:::\n\n`
+            : `\n\n<div class="se-footer">\n\n${list}\n\n</div>`;
+    }
+
+    private applyTemplate(content: SlideContent): {
+        text: string;
+        attributes: Dict;
+        /** A template of the vault can have a place for footnotes. */
+        footnotes?: boolean;
+    } {
+        const { draft, index, state, slots, scope, renderer } = content;
+        const { properties } = this.context;
+        const manifest = draft.theme?.manifest ?? {};
+        const plain = { text: slots[DEFAULT_SLOT], attributes: {} };
+        // Notes without separators get a slide for each section.
+        const section =
+            properties.splitAtHeadings === true &&
+            state.settings.template === undefined &&
+            isSection(draft.body) &&
+            this.context.themes.find(draft.theme, "templates", SECTION)
+                ? { template: SECTION, props: { agenda: true } }
+                : null;
+        const own =
+            state.settings.template ??
+            section?.template ??
+            ((index === 0 && manifest.firstTemplate) || undefined);
+        // An empty slide stays empty, unless its template brings the content.
+        if (own === undefined && draft.body.trim() === "") return plain;
+        const standard = properties.defaultTemplate || manifest.defaultTemplate;
+        const chosen = own ?? standard;
+        const note = this.findFile(
+            "templates",
+            chosen,
+            draft.theme,
+            manifest.defaultTemplate,
+        );
+        if (!note) return plain;
+        if (NOTE_TEMPLATE.test(note.body)) {
+            const link = stripBrackets(toText(chosen));
+            return {
+                // These templates rely on the blank line after the content.
+                text: `${plain.text}\n\n`,
+                attributes: { template: `[[${link}]]` },
+                footnotes: /<%\??\s*footnotes\s*%>/.test(note.body),
+            };
+        }
+        const { props } = note.properties;
+        const { [DEFAULT_SLOT]: _content, ...named } = slots;
+        renderer.checkSlots(
+            `Template "${toText(chosen)}"`,
+            named,
+            slotNames(note),
+        );
+        const { subtitle, rest } =
+            /\bdeck\.subtitle\b/.test(note.body) &&
+            !toText(properties.subtitle).trim()
+                ? takeSubtitle(slots[DEFAULT_SLOT])
+                : { subtitle: "", rest: slots[DEFAULT_SLOT] };
+        const local = scope.with({
+            props: {
+                ...(isDict(props) ? props : {}),
+                ...section?.props,
+                ...state.ownVars,
+            },
+            slots: { ...slots, content: rest },
+            ...(subtitle && {
+                deck: { ...properties, subtitle: asBlock(subtitle) },
+            }),
+            slotAttributes: content.slotAttributes,
+        });
+        return {
+            text: renderer.renderFile(note.body, local, note.path).trim(),
+            attributes: {},
+        };
+    }
+
+    private renderOverlay({ draft, state, scope, renderer }: SlideContent) {
+        const chosen =
+            state.settings.overlay ??
+            this.context.properties.overlay ??
+            draft.theme?.manifest.overlay;
+        const note = this.findFile("overlays", chosen, draft.theme);
+        return note
+            ? renderer.renderFile(note.body, scope, note.path).trim()
+            : "";
+    }
+
+    /** A bare name comes from the theme. `[[Note]]` is any file in the vault. */
+    private findFile(
+        folder: ThemeFolder,
+        chosen: unknown,
+        theme: Theme | null,
+        fallback?: string,
+    ): Note | null {
+        const { library, themes, path: deck, report } = this.context;
+        const value = toText(chosen);
+        if (["", "none", "false"].includes(value)) return null;
+        const link = stripBrackets(value);
+        const themed = value.includes("[[")
+            ? null
+            : themes.find(theme, folder, link);
+        const path = themed ?? library.resolve(link, deck);
+        const note = path ? library.read(path) : null;
+        if (note) return note;
+        const other = fallback && themes.find(theme, folder, fallback);
+        report(
+            `"${link}" was not found in the ${folder} folder${other ? `. "${fallback}" takes its place` : ""}`,
+            other ? "warning" : "error",
+        );
+        return other ? library.read(other) : null;
+    }
+
+    /** Custom properties of each slide, and styles of additional themes. */
+    css(slides: SlideInfo[]): string {
+        const shared = this.deckProperties(slides.length);
+        return [
+            cssRule(":root", shared),
+            ...slides.map((slide) => this.slideRule(slide, new Set(shared))),
+            ...this.otherThemes().map((theme) =>
+                this.stylesheets(theme, (css) =>
+                    scopeStylesheet(css, slidesWith(theme)),
+                ).join(""),
+            ),
+        ].join("");
+    }
+
+    /**
+     * The deck theme's stylesheets without effect on slides that use another
+     * theme, or null when there are none.
+     */
+    limitedStylesheets(): string[] | null {
+        const others = this.otherThemes().map(slidesWith);
+        return others.length > 0
+            ? this.stylesheets(this.context.theme, (css) =>
+                  limitStylesheet(css, others),
+              )
+            : null;
+    }
+
+    /** Themes of single slides. */
+    private otherThemes(): Theme[] {
+        const { drafts, theme: deckTheme } = this.context;
+        const themes = drafts.map(({ theme }) => theme);
+        return [...new Set(themes)].filter(
+            (theme) => theme !== null && theme !== deckTheme,
+        );
+    }
+
+    private deckProperties(total: number): string[] {
+        const { title, subtitle, author, date } = this.context.properties;
+        const vars = this.baseVars(this.context.theme);
+        return cssProperties({
+            ...withUnits(vars),
+            deck: {
+                title: cssText(title),
+                subtitle: cssText(subtitle),
+                author: cssText(author),
+                date: cssText(date && this.context.print(date)),
+            },
+            slides: { total },
+        });
+    }
+
+    /** Only what differs from the rest of the deck. */
+    private slideRule(slide: SlideInfo, shared: Set<string>): string {
+        const levels: Dict = {};
+        for (const level of LEVELS) {
+            const heading = this.headings.at(slide.index - 1, level);
+            if (!heading) continue;
+            const { title, index, age, position, span } = heading;
+            levels[`h${level}`] = {
+                title: cssText(title),
+                index,
+                age,
+                position,
+                span,
+            };
+        }
+        return cssRule(
+            `[data-se-index="${slide.index}"]`,
+            cssProperties({
+                ...withUnits(slide.vars),
+                slide: { number: slide.index, theme: cssText(slide.theme) },
+                ...levels,
+            }).filter((declaration) => !shared.has(declaration)),
+        );
+    }
+
+    /** Content of a theme's stylesheets, to put into the page. */
+    private stylesheets(
+        theme: Theme | null,
+        change: (css: string) => string,
+    ): string[] {
+        const { host, report, base } = this.context;
+        return (theme?.css ?? []).map((path) => {
+            const css = host.readFile(path);
+            if (css === null) {
+                report(`Stylesheet "${path}" was not found`, "error");
+                return "";
+            }
+            return change(rebaseUrls(css, base + folderOf(path)));
+        });
+    }
+}
+
+function slidesWith(theme: Theme): string {
+    return `[data-se-theme="${theme.id}"]`;
+}
+
+/** What directives have changed. The slide's own choices beat its template's. */
+class SlideState {
+    settings: Omit<SlideSettings, "attributes" | "vars"> = {};
+    /** Variables set on the slide itself. They become template props. */
+    ownVars: Dict = {};
+    private own: Dict[] = [];
+    private inherited: Dict[] = [];
+    private locked = false;
+
+    constructor(
+        readonly vars: Dict,
+        public mermaid: Dict,
+    ) {}
+
+    lock(): void {
+        this.locked = true;
+    }
+
+    apply(name: string, args: Dict): void {
+        if (name === "mermaid") {
+            this.mermaid = mergeLayers(this.mermaid, mermaidArgs(args));
+            return;
+        }
+        const { attributes, vars, ...settings } = classifySlideArgs(args);
+        if (this.locked) {
+            this.inherited.push(attributes);
+            this.settings = { ...settings, ...this.settings };
+            for (const [key, value] of Object.entries(vars)) {
+                if (!Object.hasOwn(this.ownVars, key)) this.vars[key] = value;
+            }
+            return;
+        }
+        this.own.push(attributes);
+        Object.assign(this.settings, settings);
+        Object.assign(this.vars, vars);
+        Object.assign(this.ownVars, vars);
+    }
+
+    attributes(): Dict {
+        return mergeAttributes(...this.inherited, ...this.own);
+    }
+}
+
+/** Later steps also read syntax in inline code, so it becomes HTML already. */
+function showCode(markdown: string): string {
+    return replaceMasked(
+        markdown,
+        blank(markdown, fenceRanges(markdown)),
+        // All code, or the end of one could look like the start of the next.
+        /(?<!`)(`+)(?!`)((?:(?!\1)[^\n])+)\1(?!`)/dg,
+        ([, , code = ""]) => {
+            if (!/<!--|\[|==|%%|:/.test(code)) return null;
+            return `<code>${code
+                .trim()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(
+                    /[{[=%:]/g,
+                    (sign) => `&#${sign.charCodeAt(0)};`,
+                )}</code>`;
+        },
+    );
+}
+
+/** Markdown is only read between blank lines inside of HTML. */
+function asBlock(markdown: string): string {
+    return `<div class="se-subtitle">\n\n${markdown}\n\n</div>`;
+}
+
+/** `font-size=28` means pixels. */
+function withUnits(vars: Dict): Dict {
+    const size = toText(vars["font-size"]);
+    return /^[\d.]+$/.test(size) ? { ...vars, "font-size": `${size}px` } : vars;
+}
+
+function isSetup(node: Node): boolean {
+    return node.type === "directive" && node.name !== "style";
+}
+
+function cssText(value: unknown): CssString | null {
+    return value ? new CssString(toText(value)) : null;
+}
+
+/** `clear="h3"` or `clear=3`. */
+function clearLevel(value: unknown): number | null {
+    const level = Number(toText(value).replace(/^h/i, ""));
+    return value !== undefined && level >= 1 && level <= 6 ? level : null;
+}

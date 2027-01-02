@@ -1,0 +1,148 @@
+/* The colors of the Meridian theme. */
+:root {
+    --vp-c-brand-1: #0b6e75;
+    --vp-c-brand-2: #0e8790;
+    --vp-c-brand-3: #0b6e75;
+    --vp-c-brand-soft: rgb(11 110 117 / 0.12);
+    --vp-home-hero-name-color: #0b6e75;
+    /* Space for the logo and the name */
+    --vp-sidebar-width: 292px;
+}
+
+.dark {
+    --vp-c-brand-1: #79cfd0;
+    --vp-c-brand-2: #5bb8ba;
+    --vp-c-brand-3: #0e7c84;
+    --vp-c-brand-soft: rgb(121 207 208 / 0.16);
+    --vp-home-hero-name-color: #79cfd0;
+}
+
+/* A deck and its source belong together. */
+.live-slides {
+    margin: 20px 0 28px;
+    overflow: hidden;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 10px;
+}
+
+.live-slides iframe,
+.deck-with-source iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: var(--vp-c-bg-soft);
+}
+
+.vp-doc .live-slides div[class*="language-"] {
+    margin: 0;
+    border-top: 1px solid var(--vp-c-divider);
+    border-radius: 0;
+}
+
+.deck-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--vp-c-divider);
+    background: var(--vp-code-block-bg);
+    color: var(--vp-c-text-2);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.live-slides .deck-header {
+    padding: 8px 24px;
+    border-top: 1px solid var(--vp-c-divider);
+    border-bottom: 0;
+}
+
+.vp-doc .live-slides .lang {
+    display: none;
+}
+
+.live-slides .line {
+    transition: opacity 0.2s;
+}
+
+.live-slides .other-slide {
+    opacity: 0.45;
+    cursor: pointer;
+}
+
+.live-slides .other-slide:hover {
+    opacity: 0.8;
+}
+
+/* As wide as the cards below it. */
+.home-deck {
+    box-sizing: content-box;
+    max-width: 1152px;
+    margin: 0 auto 48px;
+    padding: 0 24px;
+}
+
+@media (min-width: 640px) {
+    .home-deck {
+        padding: 0 48px;
+    }
+}
+
+@media (min-width: 960px) {
+    .home-deck {
+        padding: 0 64px;
+    }
+}
+
+.wide-page .VPDoc .container,
+.wide-page .VPDoc .content-container {
+    max-width: 1152px !important;
+}
+
+.theme-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px 20px;
+    margin: 24px 0;
+}
+
+.vp-doc .theme-gallery :is(figure, p) {
+    margin: 0;
+}
+
+.theme-gallery img {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 8px;
+}
+
+.theme-gallery figcaption {
+    margin-top: 8px;
+    color: var(--vp-c-text-2);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.theme-gallery i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: 4px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 50%;
+    vertical-align: -2px;
+}
+
+/* Room for the name of the project, on one line. */
+.VPNavBarTitle .title {
+    font-size: 15px;
+}
+
+@media (min-width: 960px) {
+    .VPHero .main,
+    .VPHero .main :is(.name, .text, .tagline) {
+        max-width: 900px;
+    }
+}

@@ -1,0 +1,163 @@
+/* Slide syntax in the editor and Reading View */
+
+.se-command,
+.se-value,
+.se-chip-value {
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-s);
+    font-style: normal;
+}
+
+/* Values are text of the slide, so they look like it. */
+.se-value,
+.se-chip-value {
+    background: rgba(var(--color-blue-rgb), 0.12);
+    color: inherit;
+}
+
+.se-command {
+    background: var(--background-modifier-hover);
+    color: var(--text-faint);
+    font-size: 0.9em;
+}
+
+.se-value,
+.se-command {
+    :is(.cm-comment, .cm-hmd-internal-link, .cm-hmd-barelink) {
+        color: inherit;
+    }
+}
+
+.se-command-end {
+    opacity: 0.65;
+}
+
+.se-chip {
+    cursor: text;
+}
+
+.se-command .se-link,
+.se-command .se-link *,
+.se-link {
+    color: rgb(var(--color-blue-rgb));
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.se-invalid {
+    text-decoration: underline wavy var(--text-error);
+}
+
+/* Setting "Color commands by kind" */
+.se-colorful {
+    .se-command {
+        --se-color: var(--color-purple-rgb);
+
+        background: rgba(var(--se-color), 0.12);
+        color: rgb(var(--se-color));
+    }
+
+    .se-command-name {
+        font-weight: var(--font-semibold);
+    }
+
+    .se-command-slide,
+    .se-command-set,
+    .se-command-style,
+    .se-command-mermaid {
+        --se-color: var(--color-blue-rgb);
+    }
+
+    .se-command-if,
+    .se-command-elseif,
+    .se-command-else,
+    .se-command-for {
+        --se-color: var(--color-orange-rgb);
+    }
+
+    .se-command-slot {
+        --se-color: var(--color-cyan-rgb);
+    }
+}
+
+.se-builtin-source {
+    max-height: 50vh;
+    overflow: auto;
+    padding: var(--size-4-3);
+    border-radius: var(--radius-s);
+    background: var(--background-secondary);
+    font-size: var(--font-smaller);
+    user-select: text;
+    white-space: pre-wrap;
+}
+
+/* Tabs of the settings. See `src/settings/tabs.ts`. */
+@each $tab in authoring, themes, diagrams, extensions, preview, export {
+    .se-settings:not([data-se-tab="#{$tab}"]) .se-tab-#{$tab} {
+        display: none;
+    }
+}
+
+/* Obsidian puts rows on a card, which the bar does not need. */
+.se-settings .setting-group:has(.se-settings-tabs) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 0;
+    background: var(--background-primary);
+
+    /* Rows would show up in the padding above the bar otherwise. */
+    &::before {
+        content: "";
+        position: absolute;
+        inset: auto -2px 100%;
+        height: var(--size-4-18);
+        background: inherit;
+    }
+
+    .setting-items {
+        padding: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+}
+
+.se-settings .se-settings-tabs {
+    a {
+        margin: auto var(--size-4-2) auto auto;
+        font-size: var(--font-ui-small);
+    }
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-4-1);
+    justify-content: flex-start;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--background-modifier-border);
+    border-radius: 0;
+
+    button {
+        height: auto;
+        padding: var(--size-4-2) var(--size-4-3);
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        color: var(--text-muted);
+
+        &:hover {
+            color: var(--text-normal);
+        }
+
+        &[aria-selected="true"] {
+            border-bottom-color: var(--interactive-accent);
+            color: var(--text-normal);
+            font-weight: var(--font-semibold);
+        }
+    }
+}

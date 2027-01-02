@@ -1,0 +1,27 @@
+name: Something does not work
+description: A slide looks wrong, or the plugin does not do what the documentation says
+labels: [bug]
+body:
+  - type: textarea
+    id: markdown
+    attributes:
+      label: Markdown
+      description: The shortest note that shows the problem, without private content
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what should happen
+      description: A picture helps
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Of Slides Unleashed and Obsidian, and your operating system
+      placeholder: Slides Unleashed 0.9.0, Obsidian 1.14.4, Windows 11
+    validations:
+      required: true

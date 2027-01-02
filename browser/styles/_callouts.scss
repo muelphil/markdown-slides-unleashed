@@ -1,0 +1,66 @@
+/* `> [!info] Title`. Themes set the variables. See src/markdown/callouts.ts. */
+
+@use "sass:list";
+
+/* Each color is for a few kinds, from notes to warnings. */
+$colors: (
+    "1": (91 178 240),
+    "2": (86 190 212),
+    "3": (98 200 125),
+    "4": (150 214 96),
+    "5": (236 168 76),
+    "6": (232 128 124),
+    "7": (226 88 112),
+    "8": (143 116 240),
+    "9": (176 176 176),
+    "-default": (118 158 242),
+);
+
+@each $name, $color in $colors {
+    .callout-color#{$name} {
+        // With commas, as themes may have them, too.
+        --callout-color: #{list.nth($color, 1)}, #{list.nth($color, 2)}, #{list.nth($color, 3)};
+    }
+}
+
+body {
+    --callout-background-color: 255, 255, 255;
+    --callout-radius: 2px;
+    --callout-title-direction: left;
+}
+
+.has-light-background {
+    --callout-background-color: 160, 160, 160;
+}
+
+.callout {
+    margin: 1em;
+    border-left: 4px solid rgb(var(--callout-color));
+    border-radius: var(--callout-radius);
+    background: rgba(var(--callout-background-color), 0.2);
+}
+
+.callout-title {
+    display: flex;
+    gap: 10px;
+    padding: 10px 1em 10px 10px;
+    background: rgba(var(--callout-color), 0.3);
+}
+
+.callout-icon {
+    display: flex;
+    flex: none;
+    align-self: center;
+    color: rgb(var(--callout-color));
+}
+
+.callout-title-inner {
+    flex: 1;
+    font-weight: bold;
+    text-align: var(--callout-title-direction);
+}
+
+.callout-content {
+    overflow-x: auto;
+    padding: 5px 15px;
+}

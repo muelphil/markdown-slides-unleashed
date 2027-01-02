@@ -1,0 +1,10 @@
+{
+  "id": "slides-unleashed",
+  "name": "Slides Unleashed",
+  "version": "0.9.0",
+  "minAppVersion": "1.13.0",
+  "description": "Write presentations in Markdown and see them live. With themes, reusable components, citations, diagrams, and export to HTML and PDF.",
+  "author": "Philip Müller",
+  "authorUrl": "https://github.com/muelphil",
+  "isDesktopOnly": true
+}

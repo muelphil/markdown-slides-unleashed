@@ -1,0 +1,114 @@
+/* Edit mode. See plugin/grid-editor.js. */
+.slides-unleashed-coordinates {
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    z-index: 1000;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgb(20 22 25 / 0.8);
+    color: #fff;
+    font: 12px / 1.5 ui-monospace, Consolas, monospace;
+    pointer-events: none;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.slides-unleashed-copied-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 1000;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: rgb(20 22 25 / 0.88);
+    color: #fff;
+    font: 14px / 1.4 system-ui, sans-serif;
+    opacity: 0;
+    pointer-events: none;
+    translate: -50% 8px;
+    transition:
+        opacity 0.2s,
+        translate 0.2s;
+
+    &.is-visible {
+        opacity: 1;
+        translate: -50% 0;
+    }
+}
+
+.slides-unleashed-edit-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+    cursor: crosshair;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.reveal.overview .slides-unleashed-edit-layer {
+    display: none;
+}
+
+.slides-unleashed-outline,
+.slides-unleashed-draw-rect {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.slides-unleashed-outline {
+    border: 2px dashed transparent;
+
+    &.is-area {
+        border-color: rgb(47 123 246 / 0.55);
+    }
+
+    &.is-layout {
+        border-color: rgb(229 114 0 / 0.75);
+    }
+
+    &.is-content {
+        border: 1px solid rgb(110 119 129 / 0.45);
+    }
+
+    &.is-active {
+        border: 2px solid #e57200;
+        background: rgb(229 114 0 / 0.07);
+
+        &::before {
+            content: attr(data-kind);
+            position: absolute;
+            bottom: 100%;
+            left: -2px;
+            padding: 3px 9px;
+            background: #e57200;
+            color: #fff;
+            font: 18px / 1.3 system-ui, sans-serif;
+        }
+    }
+}
+
+.slides-unleashed-draw-rect {
+    border: 2px solid #2fa56a;
+    background: rgb(47 165 106 / 0.12);
+}
+
+.slides-unleashed-gridlines {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(0 0 255 / 0.35);
+    background:
+        linear-gradient(to left, rgb(0 0 255 / 0.35) 1px, transparent 1px) 0 0 /
+            10% 10%,
+        linear-gradient(to top, rgb(0 0 255 / 0.35) 1px, transparent 1px) 0 0 /
+            10% 10%;
+    pointer-events: none;
+}
+
+// The lines are a help for writing, not for the audience.
+.reveal:not(.se-preview) .slides-unleashed-gridlines {
+    display: none;
+}

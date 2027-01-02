@@ -1,0 +1,102 @@
+# Comes with the plugin. To change it, make a theme with `extends: meridian`.
+name: meridian
+description: Clean and calm, in petrol and amber
+css: css/meridian.css
+
+firstTemplate: title
+defaultTemplate: default
+overlay: frame
+
+# A deck changes these with `primary: "#7a3e9d"`, or below `vars:`,
+# and a slide with <!--slide primary=teal-->.
+vars:
+  primary: "#0b6e75"
+  secondary: "#e8963a"
+  # All other colors follow the two above. mix, darken, lighten, contrast and
+  # readable calculate them, and a deck can still set each one itself.
+  colors:
+    background: "#ffffff"
+    text: "{{ vars.primary | mix('#232a33', 75) }}"
+    heading: "{{ vars.primary | mix('#11151c', 72) }}"
+    link: "{{ vars.primary | readable(vars.colors.background) }}"
+    # Small gray text, and lines of tables
+    quiet: "{{ vars.colors.text | lighten(27) }}"
+    line: "{{ vars.primary | lighten(82) }}"
+    # Cards and code
+    tint: "{{ vars.primary | lighten(93) }}"
+    # ==Marked== text
+    highlight: "{{ vars.secondary | lighten(72) }}"
+    # Text on the primary color
+    onPrimary: "{{ vars.primary | contrast }}"
+    # Title slide: background, light in its corner, text
+    cover: "{{ vars.colors.heading }}"
+    coverGlow: "{{ vars.primary | mix(vars.colors.cover, 38) }}"
+    onCover: "{{ vars.colors.cover | contrast }}"
+    # Section slides
+    section: "{{ vars.colors.tint }}"
+    sectionGlow: "{{ vars.primary | mix(vars.colors.section, 70) }}"
+    onSection: "{{ vars.colors.heading }}"
+    # Text and links on slides and boxes with a background of their own
+    onDark: "{{ (vars.colors.text | contrast) == '#ffffff' ? '#ffffff' : vars.colors.text }}"
+    onLight: "{{ (vars.colors.text | contrast) == '#ffffff' ? vars.colors.text : '#1c2126' }}"
+    linkOnDark: "{{ vars.colors.link | readable('#10151c') }}"
+    linkOnLight: "{{ vars.colors.link | readable('#ffffff') }}"
+  # Section names (H2): bottom, top or none
+  sections: bottom
+  # The footer is on title and section slides, too
+  titleFrame: false
+
+options:
+  width: 1600
+  height: 900
+  margin: 0
+  center: false
+  transition: none
+  controls: false
+  progress: false
+  # Charts use these in turn.
+  chartColors:
+    - "{{ vars.primary }}"
+    - "{{ vars.secondary }}"
+    - "{{ vars.primary | mix(vars.colors.background, 50) }}"
+    - "{{ vars.secondary | mix(vars.primary, 45) | darken(25) }}"
+    - "{{ vars.secondary | mix(vars.colors.background, 50) }}"
+    - "{{ vars.colors.quiet }}"
+
+mermaid:
+  # Without it, Mermaid ignores the colors.
+  theme: base
+  themeVariables:
+    fontSize: 40px
+    primaryColor: "{{ vars.colors.tint }}"
+    primaryTextColor: "{{ vars.colors.heading }}"
+    primaryBorderColor: "{{ vars.colors.link }}"
+    lineColor: "{{ vars.colors.text }}"
+    textColor: "{{ vars.colors.text }}"
+    # Groups of nodes
+    clusterBkg: "{{ vars.colors.text | mix(vars.colors.background, 90) }}"
+    edgeLabelBackground: "{{ vars.colors.background }}"
+    pie1: "{{ vars.primary }}"
+    pie2: "{{ vars.secondary }}"
+    pie3: "{{ vars.primary | mix(vars.colors.background, 50) }}"
+    pie4: "{{ vars.secondary | mix(vars.primary, 45) | darken(25) }}"
+    pie5: "{{ vars.secondary | mix(vars.colors.background, 50) }}"
+    pie6: "{{ vars.colors.quiet }}"
+    pieSectionTextColor: "{{ vars.colors.onPrimary }}"
+
+# Classes for <!--style class="…"-->. The editor offers them by element.
+classes:
+  table:
+    compact: Smaller text and less padding
+    striped: Shade every other row
+    full: Use the full width
+  text:
+    muted: Gray, smaller text
+    accent: Text in the theme's color
+    lead: Larger text for an introduction
+  image:
+    framed: Thin border and round corners
+  block:
+    card: Light box around a slot or block
+    center: Center the content
+    accent-box: White text on the theme's color

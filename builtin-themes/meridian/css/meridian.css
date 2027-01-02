@@ -1,0 +1,953 @@
+/* Colors, fonts and sizes first, then layout, elements, templates and parts.
+   A theme with `extends: meridian` changes colors in its theme.yaml, and fonts
+   and sizes with the variables below. */
+
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../../../dist/theme/fonts/source-sans-pro/source-sans-pro-regular.woff") format("woff");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../../../dist/theme/fonts/source-sans-pro/source-sans-pro-italic.woff") format("woff");
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../../../dist/theme/fonts/source-sans-pro/source-sans-pro-semibold.woff") format("woff");
+  font-weight: 600;
+}
+@font-face {
+  font-family: "Source Sans Pro";
+  src: url("../../../dist/theme/fonts/source-sans-pro/source-sans-pro-semibolditalic.woff") format("woff");
+  font-weight: 600;
+  font-style: italic;
+}
+
+:root {
+  --r-main-font: "Source Sans Pro", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --r-main-font-size: 40px;
+  --r-heading-font: var(--r-main-font);
+  --r-heading-font-weight: 600;
+  --r-heading1-size: 108px;
+  --r-heading2-size: 88px;
+  --r-heading3-size: 64px;
+  --r-heading4-size: 46px;
+  --r-code-font: "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+
+  --mr-bold: 600;     /* weight of **bold** text */
+  --mr-side: 110px;   /* space left and right */
+  --mr-top: 70px;     /* space above and below the content */
+  --mr-bottom: 96px;
+  --mr-wide: 44px;    /* space around a wide figure */
+  --mr-radius: 10px;
+}
+
+/* Colors are values of the theme (theme.yaml). A slide can have its own. */
+:root,
+.reveal section[data-se-index],
+.reveal .se-overlay {
+  --r-background-color: var(--se-colors-background);
+  --r-main-color: var(--se-colors-text);
+  --r-heading-color: var(--se-colors-heading);
+  --r-link-color: var(--se-colors-link);
+}
+
+/* Slides and boxes with a picture, video or color behind them */
+.reveal .slides .has-dark-background {
+  --mr-on: var(--se-colors-onDark);
+  --r-link-color: var(--se-colors-linkOnDark);
+}
+
+.reveal .slides .has-light-background {
+  --mr-on: var(--se-colors-onLight);
+  --r-link-color: var(--se-colors-linkOnLight);
+}
+
+.reveal .slides :is(.has-dark-background, .has-light-background) {
+  --r-main-color: var(--mr-on);
+  --r-heading-color: var(--mr-on);
+  --se-colors-quiet: color-mix(in srgb, var(--mr-on) 78%, transparent);
+  color: var(--mr-on);
+}
+
+/* Blocks of code keep their own background. */
+.reveal .slides :is(.has-dark-background, .has-light-background) pre {
+  --r-main-color: var(--se-colors-text);
+  --r-heading-color: var(--se-colors-heading);
+  --r-link-color: var(--se-colors-link);
+  --se-colors-quiet: color-mix(in srgb, var(--se-colors-text) 72%, transparent);
+}
+
+.reveal-viewport {
+  background-color: var(--r-background-color);
+}
+
+.reveal {
+  color: var(--r-main-color);
+  font-family: var(--r-main-font);
+  font-size: var(--r-main-font-size);
+  font-weight: 400;
+}
+
+.reveal ::selection {
+  background: var(--se-colors-highlight);
+  color: var(--r-heading-color);
+}
+
+/* ---- Layout ---- */
+
+.reveal .slides,
+.reveal .mr-content {
+  text-align: left;
+}
+
+.reveal .mr-content {
+  position: absolute;
+  inset: var(--mr-top) var(--mr-side) var(--mr-bottom);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden auto;
+}
+
+.reveal .mr-content > :first-child {
+  margin-top: 0;
+}
+
+.reveal .mr-wide .mr-content {
+  inset: var(--mr-wide) var(--mr-wide) calc(var(--mr-bottom) - 16px);
+  align-items: center;
+  justify-content: center;
+}
+
+/* A title stays where it is on the other slides. */
+.reveal .mr-wide .mr-content > :is(h3, .mr-h3) {
+  align-self: stretch;
+  margin-left: calc(var(--mr-side) - var(--mr-wide));
+}
+
+/* ---- Text ---- */
+
+.reveal :is(h1, h2, h3, h4, h5, h6),
+.reveal :is(.mr-h1, .mr-h3) {
+  margin: 0 0 0.5em;
+  color: var(--r-heading-color);
+  font-family: var(--r-heading-font);
+  font-weight: var(--r-heading-font-weight);
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.reveal h1 {
+  font-size: var(--r-heading1-size);
+}
+
+.reveal h2 {
+  font-size: var(--r-heading2-size);
+}
+
+.reveal :is(h3, .mr-h3) {
+  font-size: var(--r-heading3-size);
+}
+
+.reveal :is(h4, h5, h6) {
+  margin: 0.7em 0 0.25em;
+  font-size: var(--r-heading4-size);
+  letter-spacing: 0;
+}
+
+.reveal h5 {
+  font-size: 1em;
+}
+
+.reveal h6 {
+  color: var(--se-colors-quiet);
+  font-size: 0.9em;
+}
+
+.reveal p {
+  margin: 0 0 0.6em;
+  line-height: 1.38;
+}
+
+.reveal :is(strong, b) {
+  color: var(--r-heading-color);
+  font-weight: var(--mr-bold);
+}
+
+.reveal a {
+  color: var(--r-link-color);
+  text-decoration: underline 0.05em;
+  text-underline-offset: 0.16em;
+}
+
+.reveal mark {
+  padding: 0 0.15em;
+  border-radius: 0.15em;
+  background: var(--se-colors-highlight);
+  color: inherit;
+}
+
+.reveal del {
+  color: var(--se-colors-quiet);
+}
+
+.reveal kbd {
+  padding: 0.05em 0.4em;
+  border: 2px solid var(--se-colors-line);
+  border-bottom-width: 4px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85em;
+}
+
+.reveal :is(em, i:not([class])) {
+  font-style: italic;
+}
+
+.reveal :is(sup, sub) {
+  font-size: 0.65em;
+  line-height: 0;
+}
+
+.reveal hr {
+  width: 100%;
+  margin: 0.8em 0;
+  border: 0;
+  border-top: 2px solid var(--se-colors-line);
+}
+
+/* ---- Lists ---- */
+
+.reveal :is(ul, ol) {
+  display: block;
+  margin: 0 0 0.6em;
+  padding-left: 1.15em;
+  line-height: 1.32;
+}
+
+.reveal li + li,
+.reveal li > :is(ul, ol) {
+  margin-top: 0.28em;
+}
+
+.reveal li > :is(ul, ol) {
+  margin-bottom: 0;
+}
+
+.reveal ul ul {
+  list-style-type: "–  ";
+}
+
+.reveal li::marker {
+  color: var(--r-link-color);
+}
+
+.reveal ol > li::marker {
+  font-weight: var(--mr-bold);
+}
+
+.reveal ol {
+  padding-left: 1.4em; /* numbers are wider than dots */
+}
+
+.reveal li.se-task {
+  list-style: none;
+}
+
+.reveal li input[type="checkbox"] {
+  appearance: none;
+  font-size: 1em;
+  box-sizing: border-box;
+  width: 0.75em;
+  height: 0.75em;
+  margin: 0 0.45em 0 -1.2em;
+  border: 3px solid var(--r-link-color);
+  border-radius: 0.15em;
+  vertical-align: -0.06em;
+}
+
+.reveal li input[type="checkbox"]:checked {
+  background: var(--se-primary)
+    linear-gradient(45deg, transparent 0, transparent 100%);
+  box-shadow: inset 0 0 0 3px var(--r-background-color);
+}
+
+/* ---- Quotes and callouts ---- */
+
+.reveal blockquote {
+  width: auto;
+  margin: 0.3em 0 0.8em;
+  padding: 0 0 0 1.75em;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--r-heading-color);
+  font-size: 1.1em;
+  font-style: normal;
+  position: relative;
+}
+
+.reveal blockquote::before {
+  content: "";
+  position: absolute;
+  top: 0.22em;
+  left: 0;
+  width: 1.16em;
+  height: 0.84em;
+  background: var(--se-secondary);
+  /* An icon, because quotation marks look different in each font. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M17.5 1.5C8 5 1 12 1 21.5c0 6 3.6 9.5 8.5 9.5 4.7 0 8.3-3.5 8.3-8s-3.2-7.8-7.4-7.8c-.8 0-1.7.1-2 .3.7-4 4.6-8.3 9.2-10.8zM42.5 1.5C33 5 26 12 26 21.5c0 6 3.6 9.5 8.5 9.5 4.7 0 8.3-3.5 8.3-8s-3.2-7.8-7.4-7.8c-.8 0-1.7.1-2 .3.7-4 4.6-8.3 9.2-10.8z'/%3E%3C/svg%3E") left top / contain no-repeat;
+}
+
+.reveal blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.reveal blockquote blockquote {
+  margin: 0.5em 0 0;
+  padding-left: 0.85em;
+  border-left: 5px solid var(--se-colors-line);
+  font-size: 0.9em;
+}
+
+.reveal blockquote blockquote::before {
+  content: none;
+}
+
+/* Each kind of callout has a color, which leans towards the theme's. */
+.reveal .callout {
+  --mr-callout: var(--r-link-color);
+}
+
+.reveal .callout-color2 {
+  --mr-callout: color-mix(in srgb, #14a085 75%, var(--se-primary));
+}
+
+.reveal .callout-color3 {
+  --mr-callout: color-mix(in srgb, #2f9e44 85%, var(--se-primary));
+}
+
+.reveal .callout-color4 {
+  --mr-callout: color-mix(in srgb, #2f6fdb 80%, var(--se-primary));
+}
+
+.reveal .callout-color5 {
+  --mr-callout: var(--se-secondary);
+}
+
+.reveal :is(.callout-color6, .callout-color7) {
+  --mr-callout: #d64535;
+}
+
+.reveal .callout-color8 {
+  --mr-callout: color-mix(in srgb, #8a4fd0 80%, var(--se-primary));
+}
+
+.reveal .callout-color9 {
+  --mr-callout: var(--se-colors-quiet);
+}
+
+.reveal .callout {
+  width: auto;
+  max-width: 100%;
+  margin: 0.2em 0 0.6em;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--mr-radius);
+  background: color-mix(in srgb, var(--mr-callout) 17%, transparent);
+  font-size: 0.9em;
+}
+
+.reveal .callout .callout-title {
+  gap: 0.5em;
+  align-items: baseline;
+  padding: 0.6em 0.9em;
+  border: 0;
+  background: none;
+  color: var(--r-heading-color);
+}
+
+.reveal .callout .callout-icon {
+  color: color-mix(in srgb, var(--mr-callout) 88%, var(--r-heading-color));
+}
+
+.reveal .callout-title-inner {
+  font-weight: var(--mr-bold);
+}
+
+.reveal .callout .callout-content {
+  padding: 0 0.9em 0.7em;
+  margin-top: -0.25em;
+}
+
+.reveal .callout-content > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Tables ---- */
+
+.reveal table {
+  margin: 0 0 0.7em;
+  align-self: flex-start;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.reveal :is(th, td) {
+  padding: 0.38em 1.1em 0.38em 0;
+  border: 0;
+  border-bottom: 1px solid var(--se-colors-line);
+  text-align: left;
+}
+
+.reveal th {
+  border-bottom: 3px solid var(--r-heading-color);
+  color: var(--r-heading-color);
+  font-weight: var(--mr-bold);
+}
+
+.reveal :is(th, td):is([align="right"], [style*="right"]) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal :is(th, td):is([align="center"], [style*="center"]) {
+  text-align: center;
+}
+
+.reveal :is(th, td):last-child {
+  padding-right: 0.3em;
+}
+
+.reveal table.compact {
+  font-size: 0.75em;
+}
+
+.reveal table.striped :is(th, td) {
+  padding-left: 0.6em;
+}
+
+.reveal table.striped tbody tr:nth-child(odd) {
+  background: var(--se-colors-tint);
+}
+
+.reveal table.full {
+  width: 100%;
+}
+
+/* ---- Code and math ---- */
+
+/* Code with line numbers is a table. */
+.reveal .hljs table {
+  border: 0;
+  font-size: 1em;
+}
+
+.reveal code {
+  font-family: var(--r-code-font);
+  font-feature-settings: "calt" 0;
+  font-variant-ligatures: none;
+}
+
+.reveal :not(pre) > code {
+  padding: 0.1em 0.32em;
+  border-radius: 0.25em;
+  background: var(--se-colors-tint);
+  color: var(--r-heading-color);
+  font-size: 0.82em;
+}
+
+.reveal pre {
+  width: 100%;
+  margin: 0 0 0.7em;
+  box-shadow: none;
+  font-size: 0.75em;
+  line-height: 1.45;
+}
+
+.reveal pre code {
+  box-sizing: border-box;
+  max-height: none;
+  padding: 1em 1.3em;
+  border-radius: var(--mr-radius);
+}
+
+/* ---- Media ---- */
+
+.reveal :is(img, video, iframe) {
+  max-width: 100%;
+  margin: 0;
+}
+
+/* Large ones shrink to the space that is left. */
+.reveal .mr-content > :is(p.se-media, .se-figure),
+.reveal .mr-content > .se-figure > p {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.reveal .mr-content > img,
+.reveal .se-figure > img {
+  align-self: flex-start;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.reveal .mr-content > p > :is(img, video),
+.reveal .se-figure > p > img {
+  max-height: 100%;
+}
+
+.reveal .se-figure {
+  align-items: flex-start;
+}
+
+.reveal .se-figure > p {
+  display: flex;
+  min-height: 0;
+  margin: 0;
+}
+
+.reveal .se-figure img {
+  border-radius: var(--mr-radius);
+}
+
+.reveal .se-figure figcaption p {
+  text-align: left;
+  margin-top: 0.6em;
+  color: var(--se-colors-quiet);
+  font-size: 0.75em;
+}
+
+.reveal .framed {
+  border: 1px solid var(--se-colors-line);
+  border-radius: var(--mr-radius);
+}
+
+/* Space below components, like below paragraphs. */
+.reveal .mr-content > :is(.se-columns, .se-quadrants, .se-figure, .block, [class*="flex"], canvas, .se-pele) {
+  margin-bottom: 0.7em;
+}
+
+/* In columns and figures, as high as a chart can be */
+.reveal .mr-content .mermaid > svg {
+  max-height: calc(var(--slide-height, 900px) * 0.62);
+  vertical-align: top;
+}
+
+/* A diagram uses the space that the text leaves, and gets smaller if needed. */
+.reveal .mr-content > .mermaid {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.reveal .mr-content > .mermaid > svg {
+  max-height: 100%;
+}
+
+/* Without text around it, it is in the middle of the slide. */
+.reveal .mr-content > .mermaid.se-alone {
+  margin-block: auto;
+  text-align: center;
+}
+
+/* A figure on a wide slide fills the space. */
+.reveal .mr-wide .mr-content > p.se-single-image,
+.reveal .mr-wide .mr-content > img {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+/* One with a caption, too */
+.reveal .mr-wide .mr-content > .se-figure {
+  align-items: center;
+  width: 100%;
+  margin: 0;
+}
+
+/* An image with its own size keeps it. */
+.reveal .mr-wide .mr-content > .se-figure:not(:has(img[style*="width"])) {
+  flex: 1 1 0;
+}
+
+.reveal .mr-wide .mr-content > .se-figure > p {
+  flex: 1 1 0;
+  justify-content: center;
+  width: 100%;
+}
+
+.reveal .mr-wide .se-figure > p > img {
+  width: auto;
+  height: 100%;
+}
+
+.reveal .mr-wide .se-figure > img {
+  align-self: center;
+}
+
+.reveal .mr-wide .se-figure > img:not([style*="width"]) {
+  flex: 1 1 0;
+}
+
+.reveal .mr-wide .se-figure figcaption p {
+  text-align: center;
+}
+
+.reveal .mr-wide .mr-content > .se-single-image > img {
+  width: 100%;
+  height: 100%;
+}
+
+.reveal .mr-wide .mr-content img {
+  --se-fit: contain; /* embeds name this in their own style */
+  object-fit: contain;
+}
+
+/* ---- Classes for <!--style class="…"--> and slots ---- */
+
+.reveal .muted {
+  color: var(--se-colors-quiet);
+  font-size: 0.8em;
+}
+
+.reveal .accent {
+  color: var(--r-link-color);
+}
+
+.reveal .lead {
+  color: var(--r-heading-color);
+  font-size: 1.25em;
+}
+
+.reveal :is(.card, .accent-box) > .se-slot,
+.reveal .se-slot:is(.card, .accent-box),
+.reveal .block:is(.card, .accent-box) {
+  padding: 0.7em 0.9em;
+  border-radius: var(--mr-radius);
+  background: var(--se-colors-tint);
+}
+
+.reveal .card > .se-slot.accent-box,
+.reveal .se-slot.accent-box,
+.reveal .block.accent-box {
+  background: var(--se-primary);
+}
+
+.reveal .accent-box,
+.reveal .accent-box :is(h3, h4, strong, a, li, blockquote) {
+  color: var(--se-colors-onPrimary);
+}
+
+.reveal .accent-box li::marker {
+  color: inherit;
+}
+
+.reveal :is(.accent-box, .has-light-background, .has-dark-background) :not(pre) > code {
+  background: color-mix(in srgb, currentcolor 13%, transparent);
+  color: inherit;
+}
+
+.reveal :is(.se-slot, .block).center {
+  text-align: center;
+}
+
+.reveal .center :is(ul, ol) {
+  padding-left: 0;
+  list-style-position: inside;
+}
+
+.reveal .se-slot > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Title ---- */
+
+.reveal .mr-title-text {
+  position: absolute;
+  inset: 90px 40% 90px var(--mr-side);
+  display: flex;
+  flex-direction: column;
+}
+
+.reveal .mr-title .mr-h1 {
+  margin: auto 0 0.35em;
+  color: var(--se-colors-onCover);
+  font-size: var(--r-heading1-size);
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+.reveal .mr-subtitle {
+  margin-bottom: auto;
+  color: color-mix(in srgb, var(--se-colors-onCover) 85%, transparent);
+  font-size: 1.15em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.reveal .mr-byline {
+  color: color-mix(in srgb, var(--se-colors-onCover) 70%, transparent);
+  font-size: 0.75em;
+}
+
+/* The title is on the left already. */
+.reveal .mr-title-extra > :is(h1, h2, h3) {
+  display: none;
+}
+
+/* Anything else on the first slide goes on the right. */
+.reveal .mr-title-extra {
+  position: absolute;
+  inset: 90px 90px 90px 64%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--se-colors-onCover);
+}
+
+/* ---- Section ---- */
+
+.reveal .mr-section-text {
+  position: absolute;
+  inset: 90px 20% 90px var(--mr-side);
+  display: flex;
+  flex-direction: column;
+}
+
+.reveal .mr-section h2 {
+  max-width: 62%;
+  margin: 0;
+  color: var(--se-colors-onSection);
+  font-size: var(--r-heading1-size);
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}
+
+/* Text of the section itself. */
+.reveal .mr-section h2 + :not(div) {
+  margin-top: 1em;
+}
+
+.reveal .mr-kicker {
+  margin-bottom: 0.7em;
+  color: var(--se-colors-quiet);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal .mr-agenda {
+  margin: auto 0 0;
+  display: flex;
+  gap: 60px;
+  width: 58%;
+  font-size: 0.78em;
+  line-height: 1.2;
+}
+
+.reveal .mr-agenda ul {
+  flex: 0 0 calc(50% - 30px);
+  margin: 0;
+  padding: 0;
+  line-height: inherit;
+  list-style: none;
+}
+
+/* A title of two lines stays together. */
+.reveal .mr-agenda li {
+  margin: 0 0 0.55em;
+}
+
+.reveal .mr-agenda li:last-child {
+  margin-bottom: 0;
+}
+
+.reveal .mr-agenda a {
+  color: var(--r-main-color);
+  text-decoration: none;
+}
+
+/* ---- Statement ---- */
+
+.reveal .mr-statement .mr-content {
+  inset: 90px 16% 110px var(--mr-side);
+  justify-content: center;
+}
+
+.reveal .mr-statement .mr-content > p {
+  margin: 0;
+  color: var(--r-heading-color);
+  font-size: 2em;
+  font-weight: var(--mr-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.reveal .mr-statement strong {
+  color: var(--r-link-color);
+}
+
+.reveal .mr-source {
+  margin-top: 1.2em;
+  color: var(--se-colors-quiet);
+  font-size: 0.85em;
+}
+
+/* ---- Table of contents ---- */
+
+.reveal .se-toc {
+  display: block;
+  gap: 90px;
+}
+
+.reveal .se-toc-item {
+  display: flex;
+  gap: 0.7em;
+  align-items: baseline;
+  break-inside: avoid;
+}
+
+.reveal .se-toc-2 {
+  padding: 0.42em 0;
+  border-bottom: 1px solid var(--se-colors-line);
+  color: var(--r-heading-color);
+  font-weight: var(--mr-bold);
+}
+
+.reveal .se-toc-2 .se-toc-index {
+  min-width: 1.1em;
+  color: var(--r-link-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* More than eight sections do not fit below each other. */
+.reveal .mr-toc-slide :is(.se-toc-long, .se-toc-deep),
+.reveal .se-toc-columns {
+  columns: 2;
+}
+
+.reveal .mr-toc-slide .se-toc-deep {
+  font-size: 0.8em;
+}
+
+/* No section at the end of a column, with its slides in the next. */
+.reveal .se-toc-deep .se-toc-2 {
+  break-after: avoid;
+}
+
+.reveal .se-toc .se-toc-3 {
+  margin-left: 1.8em;
+  padding: 0.12em 0;
+  font-size: 1em;
+}
+
+.reveal .se-toc .se-toc-3 .se-toc-index {
+  display: none;
+}
+
+/* ---- Header and footer ---- */
+
+.mr-header,
+.mr-footer {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 0 60px 0 var(--mr-side);
+  color: var(--se-colors-quiet);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.mr-header {
+  top: 0;
+}
+
+.mr-footer {
+  bottom: 0;
+}
+
+.mr-page {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  background: var(--se-secondary);
+}
+
+/* Above the slide number, in the bottom right corner. */
+.reveal .controls {
+  right: 16px;
+  bottom: max(24px, 7vh);
+  color: var(--r-link-color);
+  font-size: 8px;
+}
+
+.reveal .se-sections {
+  display: flex;
+  gap: 36px;
+  min-width: 0;
+}
+
+.reveal .se-sections a {
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.reveal .se-sections a.active {
+  flex: none;
+  color: var(--r-heading-color);
+  font-weight: var(--mr-bold);
+}
+
+/* More than five do not fit, so only the current one is shown. */
+.reveal .se-sections-many a:not(.active) {
+  display: none;
+}
+
+/* ---- References ---- */
+
+.reveal .se-cite {
+  color: inherit;
+  font-size: inherit;
+  opacity: 1;
+  text-decoration: underline 0.05em var(--se-secondary);
+}
+
+.reveal .se-ref {
+  margin-left: 0.1em;
+  color: var(--r-link-color);
+  font-weight: var(--mr-bold);
+}
+
+.reveal .se-footnotes {
+  color: var(--se-colors-quiet);
+  font-size: 0.65em;
+}
+
+.reveal .se-references {
+  font-size: 0.75em;
+}
+
+.reveal .se-reference p {
+  margin-bottom: 0.7em;
+}
