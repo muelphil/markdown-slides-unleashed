@@ -52,7 +52,7 @@ function copyFiles() {
 
 /** Loaded with a plain script tag, so names inside must not become globals. */
 const scripts = {
-    entryPoints: { "plugin/runtime": "runtime/index.js", "plugin/grid-editor": "grid-editor.js" },
+    entryPoints: { "plugin/runtime": "runtime/index.ts", "plugin/grid-editor": "grid-editor.ts" },
     format: "iife",
 };
 const styles = {

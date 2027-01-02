@@ -1,4 +1,4 @@
-import { markParts } from "../runtime/marks.js";
+import { markParts } from "../runtime/marks";
 
 /** As much of an element as is needed, as there is no browser here. */
 const element = (found: boolean, children: string[] = []) => {

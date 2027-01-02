@@ -1,4 +1,4 @@
-import { createButtons } from "../runtime/receiver.js";
+import { createButtons } from "../runtime/receiver";
 
 test("buttons of the same extension each do their own", () => {
     const shown: { id: number; label: string }[] = [];

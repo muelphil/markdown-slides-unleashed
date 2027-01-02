@@ -1,4 +1,4 @@
-import { covered } from "../runtime/sticky.js";
+import { covered } from "../runtime/sticky";
 
 test.each([
     ["nothing before scrolling", { top: 60, height: 200 }, 0, 0],

@@ -1,4 +1,4 @@
-import { distance } from "../runtime/toolbar.js";
+import { distance } from "../runtime/toolbar";
 
 const box = { left: 10, right: 50, top: 10, bottom: 50 };
 

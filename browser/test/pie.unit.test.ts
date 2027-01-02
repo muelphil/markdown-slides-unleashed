@@ -1,4 +1,4 @@
-import { isPie, mermaidPie, pelePie } from "../runtime/pie.js";
+import { isPie, mermaidPie, pelePie } from "../runtime/pie";
 
 describe("text of pies", () => {
     it("finds pies below front matter and comments", () => {

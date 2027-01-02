@@ -573,7 +573,7 @@
 }
 
 /* An image with its own size keeps it. */
-.reveal .mr-wide .mr-content > .se-figure:not(:has(img[style*="width"])) {
+.reveal .mr-wide .mr-content > .se-figure:not(.se-sized) {
   flex: 1 1 0;
 }
 

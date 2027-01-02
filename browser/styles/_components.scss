@@ -234,6 +234,17 @@
     fill: var(--pele-node-text, var(--pele-fg));
 }
 
+.reveal .slides .mermaid > svg.se-pie {
+    max-width: 100%;
+    height: auto;
+}
+
+/* They grow into the space between the pie and its legend. */
+.reveal .se-pie-square {
+    transform-box: fill-box;
+    transform-origin: right center;
+}
+
 .reveal .se-pele {
     // Behind labels, so that lines do not cross them.
     --pele-bg: var(--r-background-color, transparent);

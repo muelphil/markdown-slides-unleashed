@@ -4,6 +4,8 @@
         "strict": true
     },
     "include": [
-        "src/**/*.ts"
+        "src/**/*.ts",
+        "browser/*.ts",
+        "browser/runtime/*.ts"
     ]
 }

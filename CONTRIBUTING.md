@@ -50,7 +50,7 @@ Without Obsidian: `node build/cli.js serve "Feature Tour/Feature Tour.md" --root
 1. **Compiler** (`src/core/compile.ts`): resolves includes, splits the deck, renders values, components, templates and references. Reports problems with slide and file.
 2. **Engine** (`src/markdown/engine.ts`): turns each slide into HTML. The steps are functions from text to text in `src/markdown/steps`, and `engine.ts` lists them in their order. Code and math are set aside before, so that no step changes them.
 3. **Page** (`src/presentation/page.ts`): puts the slides into a page with the theme and the libraries that `libraries.ts` finds necessary.
-4. **Browser** (`browser/runtime/index.js`): gives elements the attributes from their annotations, starts reveal.js, and draws diagrams and charts.
+4. **Browser** (`browser/runtime/index.ts`): gives elements the attributes from their annotations, starts reveal.js, and draws diagrams and charts.
 
 Results are kept, because the editor, the preview and the speaker view ask for the same deck. The host (`src/platform/host.ts`) keeps the files it has read, `DeckService` the compiled decks, and the engine each slide, until `host.changed(path)` says that a file is different.
 
@@ -64,7 +64,7 @@ Try them in this order:
 2. **An extension** in `extensions/`, for behavior that users may turn off
 3. **The compiler**, for new commands and values
 4. **A step of the engine**, for Markdown that Obsidian has and slides do not. Write a function in `src/markdown/steps`, and add it to `engine.ts` at the right place.
-5. **The browser part**, for what happens during a presentation. Import new files in `browser/runtime/index.js`.
+5. **The browser part**, for what happens during a presentation. Import new files in `browser/runtime/index.ts`.
 
 Add a test in `test`, a slide in the example deck, and a line in the documentation. Look at snapshots before you update them with `pnpm jest -u`.
 

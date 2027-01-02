@@ -15,6 +15,11 @@
     backdrop-filter: none;
 }
 
+/* A slide with another theme than the deck */
+.reveal .backgrounds .slide-background.se-own-theme {
+    background-color: var(--r-background-color);
+}
+
 .mermaid {
     width: 100%;
     height: auto;

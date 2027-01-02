@@ -1,4 +1,4 @@
-import { followMedia, shareMedia } from "../runtime/media.js";
+import { followMedia, shareMedia } from "../runtime/media";
 
 function video() {
     return {

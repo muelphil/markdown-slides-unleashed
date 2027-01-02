@@ -5,7 +5,8 @@
             "src/**/*.ts",
             "test/**/*.ts",
             "extensions/*.js",
-            "browser/runtime/*.js",
+            "browser/*.ts",
+            "browser/runtime/*.ts",
             "browser/test/*.ts",
             "*.mjs"
         ]

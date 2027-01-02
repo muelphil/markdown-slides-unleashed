@@ -1,5 +1,5 @@
-import { isDrawnByHand } from "../runtime/diagrams.js";
-import { largest } from "../runtime/fit.js";
+import { isDrawnByHand } from "../runtime/diagrams";
+import { largest } from "../runtime/fit";
 
 describe("size of diagrams", () => {
     it("is the largest one that fits", () => {

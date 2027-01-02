@@ -7,7 +7,8 @@ import globals from "globals";
 
 export default defineConfig([
     globalIgnores([
-        "browser/",
+        "browser/build/",
+        "browser/test/",
         "build/",
         "docs/",
         "test/",
@@ -17,7 +18,7 @@ export default defineConfig([
     ]),
     ...obsidianmd.configs.recommended,
     {
-        files: ["src/**/*.ts"],
+        files: ["src/**/*.ts", "browser/**/*.ts"],
         languageOptions: {
             parser: tsparser,
             parserOptions: {
@@ -54,6 +55,14 @@ export default defineConfig([
                     ],
                 },
             ],
+        },
+    },
+    {
+        // Runs in the page of the slides, without what Obsidian adds.
+        files: ["browser/**/*.ts"],
+        rules: {
+            "obsidianmd/prefer-active-doc": "off",
+            "obsidianmd/prefer-create-el": "off",
         },
     },
 ]);

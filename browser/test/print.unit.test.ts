@@ -1,4 +1,4 @@
-import { printWhenReady } from "../runtime/print.js";
+import { printWhenReady } from "../runtime/print";
 
 describe("printing", () => {
     it("waits for pictures and diagrams, but not forever", async () => {
@@ -20,9 +20,14 @@ describe("printing", () => {
         const deck = { on: (_: string, run: () => void) => run() };
         const defaults = { animation: {} };
         Object.assign(globalThis, {
-            window: { print, Chart: { defaults } },
+            window: {
+                print,
+                Chart: { defaults },
+                setTimeout: (run: () => void, time: number) =>
+                    setTimeout(run, time),
+                requestAnimationFrame: (run: () => void) => setTimeout(run, 16),
+            },
             document: { fonts: { ready: Promise.resolve() } },
-            requestAnimationFrame: (run: () => void) => setTimeout(run, 16),
         });
         printWhenReady(deck, root);
         expect(defaults.animation).toBe(false);

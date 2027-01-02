@@ -1,5 +1,5 @@
-import { withDefaults } from "../runtime/options.js";
-import { connectPane } from "../runtime/preview.js";
+import { withDefaults } from "../runtime/options";
+import { connectPane } from "../runtime/preview";
 
 type Listener = (event: unknown) => void;
 const told: { type: string; h?: number }[] = [];

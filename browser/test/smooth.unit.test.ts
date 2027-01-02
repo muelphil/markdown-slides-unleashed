@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { nextHidden } from "../runtime/ahead.js";
-import { stepThroughCode } from "../runtime/code.js";
+import { nextHidden } from "../runtime/ahead";
+import { stepThroughCode } from "../runtime/code";
 
 /** As much of an element as is needed, as there is no browser here. */
 const element = (...names: string[]) => {
