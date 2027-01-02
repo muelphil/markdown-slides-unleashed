@@ -10,6 +10,7 @@ import {
 import { debounce, editorInfoField, editorLivePreviewField } from "obsidian";
 import type { FileLink } from "../core/extensions";
 import type { AuthoredNote, Mark } from "./authoring";
+import { noteOf } from "./noteOf";
 import type { OpenFile } from "./openFile";
 import { chipText, linkAttributes, openLink, pillClass } from "./pill";
 
@@ -118,7 +119,7 @@ export function livePreview(options: LivePreviewOptions): Extension {
         private read(view: EditorView) {
             const path = view.state.field(editorInfoField, false)?.file?.path;
             this.note = path
-                ? options.open(path, view.state.doc.toString())
+                ? options.open(path, noteOf(view).doc.toString())
                 : null;
             this.tokenize(view);
         }
@@ -129,6 +130,7 @@ export function livePreview(options: LivePreviewOptions): Extension {
 
         private decorate(view: EditorView): DecorationSet {
             const { from, to } = view.viewport;
+            const { start: firstLine } = noteOf(view);
             const isVisible = ({
                 start,
                 end,
@@ -140,7 +142,9 @@ export function livePreview(options: LivePreviewOptions): Extension {
                 [
                     ...this.tokens
                         .filter(isVisible)
-                        .flatMap((token) => this.decorateToken(view, token)),
+                        .flatMap((token) =>
+                            this.decorateToken(view, token, firstLine),
+                        ),
                     ...(this.note?.textLinks(view.state.doc.toString()) ?? [])
                         .filter(isVisible)
                         .map((link) => decorateLink(link)),
@@ -152,10 +156,12 @@ export function livePreview(options: LivePreviewOptions): Extension {
         private decorateToken(
             { state }: EditorView,
             token: Mark,
+            firstLine: number,
         ): Range<Decoration>[] {
             const { start, end } = token;
             const source = state.sliceDoc(start, end);
             const line = state.doc.lineAt(start);
+            const lineOfNote = firstLine + line.number - 1;
             const editing = state.selection.ranges.some(
                 (range) => range.from <= end && range.to >= start,
             );
@@ -171,7 +177,7 @@ export function livePreview(options: LivePreviewOptions): Extension {
                     ? chipText(
                           token,
                           source,
-                          this.note?.previewAt(line.number - 1) ?? null,
+                          this.note?.previewAt(lineOfNote) ?? null,
                       )
                     : null;
             if (rendered && result && !result.error && options.showResults()) {
@@ -179,7 +185,7 @@ export function livePreview(options: LivePreviewOptions): Extension {
                     result.text,
                     source,
                     token.type,
-                    this.note?.subjectOf(token, line.number - 1) ?? null,
+                    this.note?.subjectOf(token, lineOfNote) ?? null,
                 );
                 return [Decoration.replace({ widget }).range(start, end)];
             }
@@ -206,7 +212,7 @@ export function livePreview(options: LivePreviewOptions): Extension {
                     );
                 }
                 marks.push(
-                    ...(this.note?.linksOf(token, line.number - 1) ?? []).map(
+                    ...(this.note?.linksOf(token, lineOfNote) ?? []).map(
                         decorateLink,
                     ),
                 );

@@ -11,6 +11,7 @@ import type { CompletionItem } from "../core/authoring/complete";
 import type { SampleKind } from "../core/authoring/samples";
 import type { Theme } from "../core/resources/theme";
 import type { AuthoredNote } from "./authoring";
+import { noteOf, viewOf } from "./noteOf";
 import type { ThemePictures } from "./themePictures";
 
 export interface SuggestOptions {
@@ -119,12 +120,17 @@ export class SlideSuggest extends EditorSuggest<CompletionItem> {
             return null;
         }
         const text = editor.getValue();
-        const note = this.options.open(file.path, text);
+        const view = viewOf(editor);
+        const whole = view && noteOf(view);
+        const note = this.options.open(
+            file.path,
+            whole?.doc.toString() ?? text,
+        );
         const offset = editor.posToOffset(cursor);
         const completion = note?.complete(
             text.slice(0, offset),
             line.slice(cursor.ch),
-            cursor.line,
+            (whole?.start ?? 0) + cursor.line,
         );
         if (!completion) return null;
         const query = text.slice(completion.from, offset);

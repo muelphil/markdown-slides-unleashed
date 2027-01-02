@@ -136,12 +136,17 @@ export class DeckService {
             }),
             firstLine: text.slice(0, offset).split("\n").length - 1,
         };
-        this.dependencies.set(path, deck.dependencies);
-        const others = this.cached.get(path) ?? [];
-        this.cached.set(path, [
+        const results = [
             { key: keyOf(text, base), deck },
-            ...others.slice(0, KEPT - 1),
-        ]);
+            ...(this.cached.get(path) ?? []).slice(0, KEPT - 1),
+        ];
+        this.cached.set(path, results);
+        // Of all of them: an editor is empty for a moment when it gets another
+        // note, and that must not hide what the note includes.
+        this.dependencies.set(
+            path,
+            new Set(results.flatMap(({ deck }) => [...deck.dependencies])),
+        );
         return deck;
     }
 

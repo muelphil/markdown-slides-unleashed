@@ -211,7 +211,7 @@ export class ThemePictures {
      */
     private contentOf(file: string): string {
         const stats = statSync(file, { throwIfNoEntry: false });
-        if (!stats) return "";
+        if (!stats?.isFile()) return "";
         if (stats.size > TEXT) return String(stats.size);
         const state = `${stats.mtimeMs} ${stats.size}`;
         const [known, content] = this.contents.get(file) ?? [];

@@ -76,3 +76,13 @@ test("new files are found after the vault has reported them", () => {
     expect(host.findFile("New.md")).toBe("Folder/New.md");
     expect(host.readFile("Folder/New.md")).toBe("New");
 });
+
+test("an editor that is empty for a moment does not hide what a note includes", () => {
+    const note = "A\n---\n![[Other]]";
+    compile(note);
+    compile("");
+    expect(host.decks.dependsOn(DECK, "Other.md")).toBe(true);
+    compile(note);
+    expect(host.decks.dependsOn(DECK, "Other.md")).toBe(true);
+    expect(host.decks.dependsOn(DECK, "Data.md")).toBe(false);
+});

@@ -7,5 +7,6 @@ export class FileSystemAdapter {
 export class ItemView {}
 export class MarkdownView {}
 
+export const editorInfoField = {};
 export const Platform = { resourcePathPrefix: "app://local/" };
 export const debounce = (run: unknown) => run;
